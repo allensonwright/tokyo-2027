@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 東京・河口湖冬花火・鎌倉・佐原 7 天 6 夜路線地圖投影片（2/6–2/12）</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root {
+      --primary: #184E59;
+      --accent: #B25634;
+    }
+    body {
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+      background: #F3F6F7;
+      color: #1A2328;
+    }
+    #route-map {
+      width: 100%;
+      height: 400px;
+      z-index: 1;
+    }
+    @media (min-width: 1024px) {
+      #route-map {
+        height: 580px;
+      }
+    }
+    .custom-pin {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9999px;
+      font-weight: 700;
+      font-size: 13px;
+      color: #ffffff;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+      transition: transform 0.15s ease;
+    }
+    .custom-pin:hover {
+      transform: scale(1.12);
+    }
+    .pin-label-tooltip {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.15);
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 2px 7px;
+      white-space: nowrap;
+    }
+    .leaflet-popup-content-wrapper {
+      border-radius: 10px;
+      padding: 2px;
+    }
+    .leaflet-popup-content {
+      margin: 10px 12px;
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      line-height: 1.5;
+    }
+    .fuji-badge {
+      background: rgba(24, 78, 89, 0.92);
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      border-radius: 9999px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+    .tab-scroll::-webkit-scrollbar {
+      height: 5px;
+    }
+    .tab-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="bg-[#184E59] text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-[#B25634] font-bold text-sm shadow">地圖</span>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">2027 東京・河口湖冬花火・鎌倉・佐原 7 天路線投影片</h1>
+          <p class="text-xs text-teal-100/90">2/6（初一）～ 2/12（初七）｜高雄進出・第 1 晚成田飯店＋後 5 晚全包棟 Airbnb・5 天自駕＋佐原水鄉</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <div class="inline-flex rounded-lg bg-teal-900/60 p-0.5 border border-teal-700/60 text-xs">
+          <button id="btn-layer-topo" type="button" class="px-2.5 py-1.5 rounded-md font-semibold bg-white text-[#184E59] shadow-sm transition">地形路線圖</button>
+          <button id="btn-layer-street" type="button" class="px-2.5 py-1.5 rounded-md font-semibold text-teal-100 hover:text-white transition">街道地圖</button>
+        </div>
+
+        <div class="flex items-center gap-1.5 ml-1">
+          <button id="btn-prev" type="button" aria-label="上一頁投影片" class="px-2.5 py-1.5 rounded-lg bg-teal-800/80 hover:bg-teal-700 text-xs font-semibold border border-teal-600/50 transition disabled:opacity-40 disabled:cursor-not-allowed">← 上一頁</button>
+          <span id="slide-counter" class="text-xs font-bold bg-teal-950/50 px-2.5 py-1.5 rounded-lg min-w-[58px] text-center tabular-nums">01 / 08</span>
+          <button id="btn-next" type="button" aria-label="下一頁投影片" class="px-2.5 py-1.5 rounded-lg bg-[#B25634] hover:bg-[#994729] text-xs font-semibold shadow-sm transition disabled:opacity-40 disabled:cursor-not-allowed">下一頁 →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-[#123D46] border-t border-teal-800/70">
+      <div id="slide-tabs" class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center gap-2 overflow-x-auto tab-scroll"></div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+      <section class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+        <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span id="map-badge-dot" class="w-3 h-3 rounded-full bg-[#184E59]"></span>
+            <span id="map-header-title" class="text-sm font-bold text-slate-800">載入中...</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="map-mode-pill" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-teal-50 text-[#184E59] border border-teal-200"></span>
+            <button id="btn-refocus" type="button" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 shadow-xs transition">重新對焦當頁路線</button>
+          </div>
+        </div>
+
+        <div class="relative flex-1">
+          <div id="route-map"></div>
+          <div id="map-legend" class="absolute bottom-3 left-3 z-[500] bg-white/95 backdrop-blur-sm border border-slate-200 rounded-xl px-3 py-2 shadow-md text-xs space-y-1 max-w-[240px]"></div>
+        </div>
+      </section>
+
+      <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 flex flex-col overflow-hidden">
+        <div class="p-4 border-b border-slate-200 bg-gradient-to-br from-slate-50 to-white">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span id="slide-kicker" class="text-xs font-bold uppercase tracking-wider text-[#B25634]"></span>
+            <span id="slide-stay" class="text-xs font-semibold px-2 py-0.5 rounded-md bg-amber-50 text-amber-900 border border-amber-200"></span>
+          </div>
+          <h2 id="slide-title" class="text-lg font-extrabold text-[#184E59] leading-snug"></h2>
+          <p id="slide-summary" class="text-xs text-slate-600 mt-1.5 leading-relaxed"></p>
+        </div>
+
+        <div class="p-3 flex-1 overflow-y-auto max-h-[380px] lg:max-h-[410px]">
+          <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider px-1 mb-2">點擊站點可直接定位地圖</p>
+          <div id="stop-list" class="space-y-2"></div>
+        </div>
+
+        <div class="p-3.5 bg-[#FBF5EC] border-t border-amber-200/80">
+          <p class="text-xs font-bold text-[#B25634] mb-0.5" id="slide-tip-title">移動重點</p>
+          <p class="text-xs text-slate-700 leading-relaxed" id="slide-tip-body"></p>
+        </div>
+      </aside>
+    </div>
+
+    <p class="text-[11px] text-slate-500 text-center mt-3">
+      提示：可使用鍵盤 <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[10px] font-bold">←</kbd> <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[10px] font-bold">→</kbd> 切換投影片，或滑動滾輪縮放檢視高速道路、鐵路與景點相對位置。路線為點對點地理動線示意。
+    </p>
+  </main>
+
+  <script>
+    // Tool-verified [lat, lng] coordinates from Wikipedia / Wikimedia / map listings
+    const PLACES = {
+      naritaAirport: {
+        name: "成田國際機場（T3／T2 接駁・租車櫃檯）",
+        short: "成田機場 NRT",
+        lat: 35.76528,
+        lng: 140.38556
+      },
+      naritaHedistar: {
+        name: "成田愛迪星（第 1 晚｜2027/2/1 更名 Quintessa）",
+        short: "成田愛迪星（D1）",
+        lat: 35.77785,
+        lng: 140.31408
+      },
+      naritaAirbnb: {
+        name: "成田 Airbnb（成田站 800m 一棟貸し｜第 5–6 晚）",
+        short: "成田包棟 Airbnb",
+        lat: 35.77450,
+        lng: 140.31600
+      },
+      kawaguchikoNorth: {
+        name: "河口湖北岸（餺飥午餐／大石公園）",
+        short: "河口湖北岸",
+        lat: 35.51500,
+        lng: 138.75667
+      },
+      kawaguchikoStay: {
+        name: "河口湖 Airbnb（Rooftop Mt. Fuji）＆冬花火湖區",
+        short: "河口湖 Airbnb・花火",
+        lat: 35.49725,
+        lng: 138.75494
+      },
+      mtFuji: {
+        name: "富士山（標高 3,776m）",
+        short: "富士山",
+        lat: 35.36083,
+        lng: 138.72750
+      },
+      kanayama: {
+        name: "ふもとっぱら・金山テラス（朝霧高原）",
+        short: "金山テラス",
+        lat: 35.41331,
+        lng: 138.59119
+      },
+      asagiriMichi: {
+        name: "道の駅 朝霧高原（鮮乳霜淇淋・伴手禮）",
+        short: "朝霧道之驛",
+        lat: 35.42420,
+        lng: 138.58770
+      },
+      enoshima: {
+        name: "江之島入口老街（あさひ本店現壓章魚仙貝）",
+        short: "江之島老街",
+        lat: 35.30090,
+        lng: 139.48030
+      },
+      azabuJuban: {
+        name: "麻布十番商店街（晚餐）",
+        short: "麻布十番晚餐",
+        lat: 35.65560,
+        lng: 139.73680
+      },
+      shichirigahama: {
+        name: "七里ヶ浜海岸駐車場",
+        short: "七里ヶ浜",
+        lat: 35.30639,
+        lng: 139.51000
+      },
+      kamakuraCrossing: {
+        name: "鎌倉高校前平交道（步行串聯腰越）",
+        short: "鎌倉高校前",
+        lat: 35.30667,
+        lng: 139.50056
+      },
+      tokyoTower: {
+        name: "東京鐵塔（芝公園／冬季夜間點燈）",
+        short: "東京鐵塔",
+        lat: 35.65860,
+        lng: 139.74540
+      },
+      asakusaView: {
+        name: "東京 Airbnb（Sky Tree Stay Hotel｜京成曳舟 4 分）",
+        short: "東京 Airbnb／淺草",
+        lat: 35.71472,
+        lng: 139.79675
+      },
+      tsukiji: {
+        name: "築地場外市場（帝王蟹早午餐）",
+        short: "築地場外市場",
+        lat: 35.66549,
+        lng: 139.77067
+      },
+      harajuku: {
+        name: "原宿（@cosme TOKYO 旗艦店）",
+        short: "@cosme 原宿",
+        lat: 35.67023,
+        lng: 139.70268
+      },
+      omotesando: {
+        name: "表參道・貓街（神宮前）",
+        short: "表參道・貓街",
+        lat: 35.66917,
+        lng: 139.70750
+      },
+      subaVs: {
+        name: "SUBA VS（澀谷宮益坂・立食蕎麥麵＆2F 紅酒吧）",
+        short: "SUBA VS",
+        lat: 35.66060,
+        lng: 139.70428
+      },
+      shibuyaHikarie: {
+        name: "SHIBUYA SKY（澀谷 Scramble Square 頂樓手扶梯）",
+        short: "SHIBUYA SKY",
+        lat: 35.65846,
+        lng: 139.70224
+      },
+      tokyoMetGov: {
+        name: "東京都廳 45F 南展望室＆都民廣場光雕秀（免費）",
+        short: "東京都廳・光雕秀",
+        lat: 35.68972,
+        lng: 139.69222
+      },
+      takedaShinjuku: {
+        name: "焼肉ホルモンたけ田 新宿店（歌舞伎町 1-16-1 4F）",
+        short: "TAKEDA 燒肉放題",
+        lat: 35.69410,
+        lng: 139.70140
+      },
+      jojoenSkytree: {
+        name: "敘敘苑 晴空塔 Solamachi 30F（高空午間套餐）",
+        short: "晴空塔 30F 敘敘苑",
+        lat: 35.71010,
+        lng: 139.81070
+      },
+      kameari: {
+        name: "龜有（こち亀記念館・烏龍派出所）",
+        short: "龜有紀念館",
+        lat: 35.76667,
+        lng: 139.84778
+      },
+      sawara: {
+        name: "水鄉佐原・小江戶小野川遊船（JR 佐原站）",
+        short: "水鄉佐原小江戶",
+        lat: 35.89470,
+        lng: 140.49390
+      },
+      gotokuji: {
+        name: "世田谷・豪德寺（招福貓中繼站）",
+        short: "豪德寺（招福貓）",
+        lat: 35.64878,
+        lng: 139.64748
+      },
+      naritasan: {
+        name: "成田山表參道老街＆鰻魚飯",
+        short: "成田表參道鰻魚飯",
+        lat: 35.78120,
+        lng: 140.31680
+      }
+    };
+
+    const SLIDES = [
+      {
+        id: "overview",
+        tab: "全程總覽",
+        kicker: "OVERVIEW・7 天 6 夜地理總覽",
+        title: "順時針大環線＋東北水鄉佐原：山、海、都心、古鎮一次收錄",
+        summary: "Day 2–7 租車 5 天（2/7 10:00 → 2/12 08:30）走完「成田 → 河口湖冬花火 → 金山テラス → 鎌倉 → 東京 → 佐原 → 成田機場還車」順暢環線；全趟精簡為豪德寺＋淺草雷門 2 座寺廟。",
+        mode: "總覽（5 天自駕＋Day 4 地鐵）",
+        stay: "愛迪星×1｜河口湖 Airbnb×1｜東京 Airbnb×2｜成田 Airbnb×2",
+        color: "#184E59",
+        tipTitle: "為什麼這樣排最省錢又順？",
+        tipBody: "鎖定 2/7（日）唯一河口湖冬花火；第 1 晚住成田愛迪星（NT$5,747），後 5 晚全改心願單包棟 Airbnb＋免費停車，6 晚單住 NT$7,212／4 人組每人 NT$6,425，大空間好打包又省逾 NT$17,000！",
+        isOverview: true,
+        stops: [
+          { place: PLACES.naritaAirport, label: "起終點｜成田機場 NRT", time: "2/6 抵・2/12 還車返高", detail: "已訂票（訂單 1616336400574030）：去捷星 GK018（18:30 T3）／回虎航 IT281（11:25 T2，08:30 還車）。", badge: "起" },
+          { place: PLACES.kawaguchikoNorth, label: "Day 2｜河口湖＆冬花火", time: "2/7（日・初二）", detail: "睡飽 10:00 取雪胎車直奔河口湖（2.5–2.75h），20:00 看唯一週末場冬花火。", badge: "D2" },
+          { place: PLACES.kanayama, label: "Day 3 上午｜金山テラス＆朝霧道之驛", time: "2/8（一・初三）", detail: "沿國道 139 南下朝霧高原（40 分），早午餐後順停道之驛吃鮮乳霜淇淋。", badge: "D3" },
+          { place: PLACES.shichirigahama, label: "Day 3 午後｜江之島→平交道→七里濱→鐵塔", time: "2/8（一・初三）", detail: "由西往東零折返：江之島章魚仙貝、腰越平交道、Pacific DRIVE-IN 夕陽，晚間鐵塔雙機位＋麻布十番晚餐。", badge: "D3" },
+          { place: PLACES.tokyoMetGov, label: "Day 4｜築地・SUBA VS・都廳・TAKEDA", time: "2/9（二・初四）", detail: "車停住處搭地鐵；築地帝王蟹、澀谷 SUBA VS、SHIBUYA SKY、免費都廳光雕與 TAKEDA 燒肉。", badge: "D4" },
+          { place: PLACES.kameari, label: "Day 5｜龜有・敘敘苑・淺草慢逛＆夜景", time: "2/10（三・初五）", detail: "龜有巡禮、晴空塔敘敘苑與淺草必逛清單（Miffy、貓咪仙貝、UNIQLO、8F 免費夜景），18:30 返成田。", badge: "D5" },
+          { place: PLACES.sawara, label: "Day 6｜自駕水鄉佐原＆表參道鰻魚飯", time: "2/11（四・假日）", detail: "開車 40 分赴佐原搭小野川遊船，下午回成田表參道吃鰻魚飯與 AEON 採買直接上車。", badge: "D6" }
+        ],
+        segments: [
+          { from: PLACES.naritaAirport, to: PLACES.kawaguchikoNorth, color: "#0F766E", label: "Day 2 成田→河口湖（2.5–3h）", dashed: false },
+          { from: PLACES.kawaguchikoNorth, to: PLACES.kanayama, color: "#D97706", label: "Day 3 河口湖→金山テラス（40分）", dashed: false },
+          { from: PLACES.kanayama, to: PLACES.shichirigahama, color: "#D97706", label: "Day 3 金山→鎌倉七里濱（2–2.5h）", dashed: false },
+          { from: PLACES.shichirigahama, to: PLACES.asakusaView, color: "#D97706", label: "Day 3 鎌倉→東京住處（1.5–2h）", dashed: false },
+          { from: PLACES.asakusaView, to: PLACES.tokyoMetGov, color: "#7C3AED", label: "Day 4 地鐵玩築地・澀谷・新宿", dashed: true },
+          { from: PLACES.asakusaView, to: PLACES.kameari, color: "#DC2626", label: "Day 5 淺草→龜有→淺草夜景", dashed: false },
+          { from: PLACES.kameari, to: PLACES.naritaAirbnb, color: "#DC2626", label: "Day 5 18:30 開車返成田 Airbnb（1–1.5h）", dashed: false },
+          { from: PLACES.naritaAirbnb, to: PLACES.sawara, color: "#0284C7", label: "Day 6 自駕往返水鄉佐原（約 40 分）", dashed: false },
+          { from: PLACES.naritaAirbnb, to: PLACES.naritaAirport, color: "#059669", label: "Day 7 08:30 成田機場還車", dashed: false }
+        ]
+      },
+      {
+        id: "day1",
+        tab: "Day 1 (2/6)",
+        kicker: "DAY 1・2027/02/06（六・初一）",
+        title: "高雄直飛成田 T3 → 成田愛迪星大飯店休息",
+        summary: "18:30 抵達成田第 3 航廈，不趕 20:00 打烊的租車櫃檯，步行至 T2 31B 搭預約制免費接駁車入住成田愛迪星，輕鬆吃宵夜養精蓄銳。",
+        mode: "班機＋預約接駁（不租車）",
+        stay: "住：成田愛迪星（第 1 晚）",
+        color: "#0284C7",
+        tipTitle: "T2 31B 站牌與預約提醒",
+        tipBody: "愛迪星接駁車不進 T3，請步行連通道（10–15 分）至 T2 31B 搭 19:25 或 20:40 班次（全班次採預約制，乘車前 2 個月起開放）。",
+        stops: [
+          { place: PLACES.naritaAirport, label: "成田機場 T3 抵達 → 步行至 T2 31B", time: "18:30 抵達", detail: "已訂票・捷星 GK018（14:00 高雄起飛 → 18:30 抵 T3）。通關領行李後移動至 T2 31B 乘車處。", badge: "1" },
+          { place: PLACES.naritaHedistar, label: "成田愛迪星大飯店入住", time: "19:45–21:00", detail: "車程約 15 分鐘；1 樓有全家（至 23:00），門口亦有宵夜餐廳與步行 5 分鐘 AEON。", badge: "2" }
+        ],
+        segments: [
+          { from: PLACES.naritaAirport, to: PLACES.naritaHedistar, color: "#0284C7", label: "免費預約接駁車（約 15 分）", dashed: true }
+        ]
+      },
+      {
+        id: "day2",
+        tab: "Day 2 (2/7)",
+        kicker: "DAY 2・2027/02/07（日・初二）",
+        title: "睡飽 10:00 取車 → 豪德寺中繼休息 → 河口湖冬花火",
+        summary: "睡飽 10:00 取雪胎車，中途停靠世田谷豪德寺拍招福貓休息（寺廟 1/2），下午抵河口湖吃餺飥、逛大石公園泡湯，20:00 看唯一冬花火。",
+        mode: "自駕第 1 天（雪胎＋ETC）",
+        stay: "住：河口湖 Airbnb（Rooftop Mt. Fuji・第 2 晚）",
+        color: "#0F766E",
+        tipTitle: "唯一冬花火場次＆防寒提醒",
+        tipBody: "2/11 國定假日不施放冬花火，今晚 20:00–20:20 是全趟唯一機會！大池公園周邊有交通管制，請步行或於飯店觀賞，湖邊零下請穿足保暖衣物。",
+        stops: [
+          { place: PLACES.naritaHedistar, label: "睡飽退房搭 09:30 預約接駁", time: "09:30 出發", detail: "2027/2/1 起更名 Quintessa Hotel Chiba Narita；搭 09:30 接駁約 15 分抵 T2。", badge: "1" },
+          { place: PLACES.naritaAirport, label: "成田機場 10:00 取車", time: "10:00–10:15", detail: "核對四輪雪胎＋ETC 卡，大行李直接上車出發。", badge: "2" },
+          { place: PLACES.gotokuji, label: "世田谷・豪德寺（招福貓中繼）", time: "11:30–12:30", detail: "停外圍投幣平面場步行 3–5 分拍千隻招福貓（寺務所 12:00–13:00 午休，想買貓先去）。", badge: "3" },
+          { place: PLACES.kawaguchikoNorth, label: "河口湖北岸（餺飥・大石公園）", time: "14:30–16:45", detail: "吃全日營業ほうとう寬麵，彈性逛大石公園拍夕陽富士山。", badge: "4" },
+          { place: PLACES.kawaguchikoStay, label: "河口湖 Airbnb（Rooftop Mt. Fuji）＆冬花火", time: "17:00–20:20", detail: "免費停車入住（4.90★・2 房 2 衛，備案松富士），20:00–20:20 欣賞富士山夜空冬花火。", badge: "5" }
+        ],
+        segments: [
+          { from: PLACES.naritaHedistar, to: PLACES.naritaAirport, color: "#0F766E", label: "09:30 接駁車回機場取車", dashed: true },
+          { from: PLACES.naritaAirport, to: PLACES.kawaguchikoNorth, color: "#0F766E", label: "東關東道→中央道（約 2.5–3 小時）", dashed: false },
+          { from: PLACES.kawaguchikoNorth, to: PLACES.kawaguchikoStay, color: "#0F766E", label: "湖畔短程移動（10–15 分）", dashed: false }
+        ]
+      },
+      {
+        id: "day3",
+        tab: "Day 3 (2/8)",
+        kicker: "DAY 3・2027/02/08（一・初三）",
+        title: "朝霧高原 → 江之島章魚仙貝 → 七里濱夕陽 → 東京鐵塔＆麻布十番",
+        summary: "採由西往東零折返山海線：上午金山テラス＋朝霧道之驛霜淇淋，午後先吃江之島章魚仙貝再往東拍平交道、於七里ヶ浜 Pacific DRIVE-IN 看夕陽，晚上東京鐵塔雙機位＋麻布十番吃飽入住。",
+        mode: "自駕第 2 天（由西往東零折返）",
+        stay: "住：Sky Tree Stay Hotel（第 3 晚・Airbnb）",
+        color: "#D97706",
+        tipTitle: "零折返海線＆無現金支付提醒",
+        tipBody: "海線採「江之島（西）→腰越／平交道→七里ヶ浜（東）」零折返；Pacific DRIVE-IN 冬季 L.O. 17:00 且僅無現金支付；下訂 Sky Tree Stay 前確認可停 4.70m Noah。",
+        stops: [
+          { place: PLACES.kanayama, label: "金山テラス ＆ 朝霧高原道之驛", time: "10:45–12:45", detail: "10:00 河口湖出發；金山テラス窗景早午餐（¥500/2h）後開 3 分順停道之驛吃鮮乳霜淇淋。", badge: "1" },
+          { place: PLACES.enoshima, label: "江之島老街・あさひ本店章魚仙貝", time: "14:30–15:25", detail: "由靜岡下來最先抵達（最西）；吃現壓大片章魚仙貝與吻仔魚可樂餅（不進神社）。", badge: "2" },
+          { place: PLACES.kamakuraCrossing, label: "腰越らっこ公園＆鎌倉高校前平交道", time: "15:30–16:15", detail: "沿國道 134 往東開 5 分鐘，拍江之電綠皮電車與海岸平交道。", badge: "3" },
+          { place: PLACES.shichirigahama, label: "七里ヶ浜・Pacific DRIVE-IN 看夕陽", time: "16:15–17:20", detail: "往東 3 分停海邊大車格，喝海景下午茶（L.O. 17:00・無現金）配 17:15 湘南夕陽。", badge: "4" },
+          { place: PLACES.tokyoTower, label: "東京鐵塔雙機位快閃", time: "18:45–19:30", detail: "芝公園草坪拍正面完整紅白鐵塔＋順走 5 分看豆腐屋 UKAI 旁網美樓梯。", badge: "5" },
+          { place: PLACES.azabuJuban, label: "麻布十番商店街晚餐", time: "19:35–20:40", detail: "離鐵塔 5 分車程，吃拉麵／烏龍麵／今川燒，吃飽直接開回住處。", badge: "6" },
+          { place: PLACES.asakusaView, label: "東京 Airbnb（Sky Tree Stay）", time: "21:05 入住", detail: "由麻布十番開車 25 分抵達（3 房 2 衛免費停車，2 晚 NT$9,820；備案：YUWA亭／HYSD）。", badge: "7" }
+        ],
+        segments: [
+          { from: PLACES.kawaguchikoStay, to: PLACES.kanayama, color: "#D97706", label: "國道 139 南下（40 分）", dashed: false },
+          { from: PLACES.kanayama, to: PLACES.asagiriMichi, color: "#D97706", label: "順停道之驛（3 分）", dashed: false },
+          { from: PLACES.asagiriMichi, to: PLACES.enoshima, color: "#D97706", label: "新東名／東名→江之島（1.75h）", dashed: false },
+          { from: PLACES.enoshima, to: PLACES.kamakuraCrossing, color: "#EA580C", label: "海線往東 5 分（零折返）", dashed: false },
+          { from: PLACES.kamakuraCrossing, to: PLACES.shichirigahama, color: "#EA580C", label: "往東 3 分抵七里ヶ浜", dashed: false },
+          { from: PLACES.shichirigahama, to: PLACES.tokyoTower, color: "#D97706", label: "首都高北上→東京鐵塔（1.5h）", dashed: false },
+          { from: PLACES.tokyoTower, to: PLACES.azabuJuban, color: "#D97706", label: "往麻布十番吃晚餐（5 分）", dashed: false },
+          { from: PLACES.azabuJuban, to: PLACES.asakusaView, color: "#D97706", label: "麻布十番→東京住處（25 分）", dashed: false }
+        ]
+      },
+      {
+        id: "day4",
+        tab: "Day 4 (2/9)",
+        kicker: "DAY 4・2027/02/09（二・初四）",
+        title: "免開車搭地鐵：築地帝王蟹 → @cosme → SUBA VS → SHIBUYA SKY → 新宿",
+        summary: "週二避開築地週三休市！全天車放住處搭地鐵：先吃築地帝王蟹，中午逛原宿 @cosme，13:50 澀谷宮益坂 SUBA VS 立食蕎麥麵＆2F 紅酒（無現金支付），14:40 登 SHIBUYA SKY，晚上都廳光雕＋TAKEDA 5人燒肉。",
+        mode: "免開車・東京地鐵＋步行",
+        stay: "住：Sky Tree Stay Hotel（第 4 晚・續住）",
+        color: "#7C3AED",
+        tipTitle: "SHIBUYA SKY 搶票日＆護照新制提醒",
+        tipBody: "SHIBUYA SKY 門票於 2027/1/25（一）台灣時間 23:00 開搶！建議訂 14:40 場享日間價 ¥2,700（比 15:00 後省 ¥700），全員入場須攜帶護照正本核對。",
+        stops: [
+          { place: PLACES.asakusaView, label: "東京住處出發（車放住處）", time: "09:30 出發", detail: "週二搭地鐵赴築地市場站（避開週三休市）。", badge: "1" },
+          { place: PLACES.tsukiji, label: "築地場外市場（帝王蟹早午餐）", time: "10:00–11:45", detail: "已取代原宿 AFURI／竹下通；內用推築地蟹祭 2F，邊走邊吃推甲羅組／牡蠣小屋帝王蟹腳。", badge: "2" },
+          { place: PLACES.harajuku, label: "原宿 @cosme TOKYO ＆ 表參道", time: "12:20–13:35", detail: "JR 原宿站旁 @cosme 旗艦店採買美妝，沿表參道步行往澀谷宮益坂（避開明治神宮）。", badge: "3" },
+          { place: PLACES.subaVs, label: "SUBA VS（立食蕎麥麵＆2F 紅酒吧）", time: "13:50–14:30", detail: "宮益ON大樓 1F 立食蕎麥麵＋2F VIRTUS VS 48 款葡萄酒分酒機；12:00–23:00、無法預約、無現金支付（可刷卡／Suica），步行 5 分即達 SHIBUYA SKY。", badge: "4" },
+          { place: PLACES.shibuyaHikarie, label: "SHIBUYA SKY（高空手扶梯＆頂樓展望台）", time: "14:30–16:15", detail: "預約 14:40 入場（日間票 ¥2,700，1/25 台灣 23:00 開搶）；搭露天高空手扶梯拍東京全景，全員須帶護照正本。", badge: "5" },
+          { place: PLACES.tokyoMetGov, label: "東京都廳 45F 免費展望室＆18:00 光雕秀", time: "16:30–18:20", detail: "免費看 17:16 日落與高空夜景，18:00 下樓至都民廣場看免費巨型光雕秀。", badge: "5" },
+          { place: PLACES.takedaShinjuku, label: "焼肉ホルモンたけ田 新宿店（預約制）", time: "18:45–20:45", detail: "由都廳步行 15 分（或大江戶線 1 站）抵歌舞伎町 4F，和牛／牛舌放題 ¥4,378 起＋桌邊檸檬沙瓦。", badge: "7" }
+        ],
+        segments: [
+          { from: PLACES.asakusaView, to: PLACES.tsukiji, color: "#7C3AED", label: "搭地鐵赴築地市場", dashed: true },
+          { from: PLACES.tsukiji, to: PLACES.harajuku, color: "#7C3AED", label: "搭地鐵轉往原宿", dashed: true },
+          { from: PLACES.harajuku, to: PLACES.omotesando, color: "#7C3AED", label: "步行逛 @cosme→表參道", dashed: true },
+          { from: PLACES.omotesando, to: PLACES.subaVs, color: "#7C3AED", label: "散步至宮益坂 SUBA VS（12–15 分）", dashed: true },
+          { from: PLACES.subaVs, to: PLACES.shibuyaHikarie, color: "#7C3AED", label: "步行 5 分至 SHIBUYA SKY", dashed: true },
+          { from: PLACES.shibuyaHikarie, to: PLACES.tokyoMetGov, color: "#7C3AED", label: "山手線／地鐵至新宿都廳", dashed: true },
+          { from: PLACES.tokyoMetGov, to: PLACES.takedaShinjuku, color: "#7C3AED", label: "步行 15 分／大江戶線 1 站吃燒肉", dashed: true }
+        ]
+      },
+      {
+        id: "day5",
+        tab: "Day 5 (2/10)",
+        kicker: "DAY 5・2027/02/10（三・初五）",
+        title: "龜有烏龍派出所全制霸 → 晴空塔敘敘苑 → 淺草慢逛＆夜景 → 返成田",
+        summary: "上午龜有找兩津，中午開車 20 分抵晴空塔 30F 享敘敘苑（滿 ¥7,000 免費停 3 小時），午後淺草雷門慢逛必買清單＆免費夜景，免趕還車 18:30 開車返成田 Airbnb 包棟。",
+        mode: "自駕第 4 天（免趕 20:00 還車）",
+        stay: "住：成田站 800m 一棟貸し（第 5 晚・Airbnb）",
+        color: "#DC2626",
+        tipTitle: "敘敘苑訂位、晴空塔停車＆淺草必逛筆記",
+        tipBody: "敘敘苑 5 人請電洽 03-5610-2728，結帳領 3 小時免費停車券；Flower Miffy 營業至 18:30、和泉屋貓咪仙貝週三有開、觀光中心 8F 免費展望台開至 22:00；飯店停車約 ¥800–1,000/晚。",
+        stops: [
+          { place: PLACES.asakusaView, label: "東京住處睡飽退房取車", time: "10:00 出發", detail: "10:00 退房行李上車，開車前往葛飾區龜有（約 15–25 分鐘）。", badge: "1" },
+          { place: PLACES.kameari, label: "龜有紀念館＋車站角色銅像＆龜有公園", time: "10:30–12:50", detail: "逛紀念館（建議 10:30 場）→ 拍南口三人組、北口派出所原型與龜有公園長椅阿兩（已拿掉香取神社；可順逛 Ario 龜有 3F）。", badge: "2" },
+          { place: PLACES.jojoenSkytree, label: "敘敘苑 晴空塔 Solamachi 30F 店", time: "13:15–14:45", detail: "停晴空塔（限高 2.1m、消費滿 ¥7,000 免費 3 小時），享平日午間套餐（至 16:00 L.O.）。", badge: "3" },
+          { place: PLACES.asakusaView, label: "淺草雷門・周邊必逛清單＆8F 免費夜景", time: "15:00–18:30", detail: "逛仲見世通小雜貨＆和泉屋貓咪仙貝、找貓爪御守、Flower Miffy（至 18:30）、UNIQLO 淺草（至 20:00）與觀光中心 8F 免費展望台拍晴空塔夜景。", badge: "4" },
+          { place: PLACES.naritaAirbnb, label: "開車返成田包棟 Airbnb（連住 2 晚）", time: "18:30–19:45", detail: "東關東道約 1–1.5 小時直達成田站 800m 一棟貸し（2 晚 NT$9,663・免費停車・大客廳好打包；備案：佐倉／印西獨棟）。", badge: "5" }
+        ],
+        segments: [
+          { from: PLACES.asakusaView, to: PLACES.kameari, color: "#DC2626", label: "北上龜有（25–35 分）", dashed: false },
+          { from: PLACES.kameari, to: PLACES.jojoenSkytree, color: "#DC2626", label: "南赴晴空塔吃敘敘苑（20–25 分）", dashed: false },
+          { from: PLACES.jojoenSkytree, to: PLACES.asakusaView, color: "#DC2626", label: "晴空塔→淺草雷門（10 分）", dashed: false },
+          { from: PLACES.asakusaView, to: PLACES.naritaAirbnb, color: "#DC2626", label: "東關東道返成田 Airbnb（1–1.5 小時）", dashed: false }
+        ]
+      },
+      {
+        id: "day6",
+        tab: "Day 6 (2/11)",
+        kicker: "DAY 6・2027/02/11（四・建國紀念日）",
+        title: "自駕慢活日：水鄉佐原小江戶遊船 → 表參道鰻魚飯＆開車採買",
+        summary: "最後完整一天開車更輕鬆、不進新勝寺！10:00 開車 40 分探訪江戶水鄉佐原搭遊船，下午回成田表參道吃現烤鰻魚飯，AEON／Outlet 採買戰利品直接放車上。",
+        mode: "自駕第 5 天（北總水鄉＋採買）",
+        stay: "住：成田站 800m 一棟貸し（第 6 晚・續住）",
+        color: "#0D9488",
+        tipTitle: "冬季遊船時間、現金＆假日停車提醒",
+        tipBody: "小野川傳統遊船 2 月營運 10:00–15:00（約 30 分、¥1,300 僅收現金，附暖桌）；2/11 為日本建國紀念日，下午回成田山表參道請留意周邊停車場車位並先抽鰻魚飯號碼牌。",
+        stops: [
+          { place: PLACES.naritaAirbnb, label: "睡飽開車出發赴佐原", time: "10:00 出發", detail: "10:00 輕鬆開車出發，車程約 40 分鐘直達佐原歷史保存區周邊停車場。", badge: "1" },
+          { place: PLACES.sawara, label: "水鄉佐原小江戶＆小野川遊船", time: "10:45–13:00", detail: "漫步黑瓦歷史老街、搭小野川遊船（營運至 15:00、¥1,300 現金）、參觀伊能忠敬舊宅。", badge: "2" },
+          { place: PLACES.naritasan, label: "成田山表參道老街＆現烤鰻魚飯", time: "13:30–15:15", detail: "開車回成田（假日留意車位），避開正午人潮吃川豐／駿河屋鰻魚飯、買仙貝伴手禮（已拿掉新勝寺）。", badge: "3" },
+          { place: PLACES.naritaAirbnb, label: "開車逛 AEON／Outlet 返成田 Airbnb 打包", time: "15:30–19:30", detail: "開車直衝 AEON MALL 成田、AEON TOWN 成田富里（或酒酒井 Outlet）最後補貨，回包棟大客廳整理戰利品。", badge: "4" }
+        ],
+        segments: [
+          { from: PLACES.naritaAirbnb, to: PLACES.sawara, color: "#0D9488", label: "開車北上水鄉佐原（約 40 分）", dashed: false },
+          { from: PLACES.sawara, to: PLACES.naritasan, color: "#0D9488", label: "開車返回成田表參道（約 40 分）", dashed: false },
+          { from: PLACES.naritasan, to: PLACES.naritaAirbnb, color: "#0D9488", label: "開車赴 AEON 採買返成田 Airbnb", dashed: false }
+        ]
+      },
+      {
+        id: "day7",
+        tab: "Day 7 (2/12)",
+        kicker: "DAY 7・2027/02/12（五・初七）",
+        title: "07:45 出發 → 08:30 成田機場還車 → 臺灣虎航 IT281 返抵高雄",
+        summary: "已訂票（訂單 1616336400574030）！07:45 退房開車加滿油，08:30 於成田機場車行還車（結束 5 天租車），搭車行免費接駁直達 T2 報到 11:25 虎航返高雄。",
+        mode: "自駕還車＋車行接駁＋直飛返台",
+        stay: "下午 15:05 返抵高雄",
+        color: "#059669",
+        tipTitle: "08:30 還車接 11:25 班機（選 08:00 營業車行）",
+        tipBody: "2/7 10:00 取車至 2/12 08:30 還車共 118.5 小時，維持 5 天租車級距！請選 08:00–08:01 營業車行（如 TRUSTGO），還車後搭車行免費接駁約 10–15 分直達 T2 3F 報到虎航 IT281。",
+        stops: [
+          { place: PLACES.naritaAirbnb, label: "07:45 退房開車 → 機場周邊加滿油", time: "07:45 出發", detail: "大行李直上車免扛，開赴成田機場周邊加油站加滿油前往車行。", badge: "1" },
+          { place: PLACES.naritaAirport, label: "08:30 還車 → T2 虎航 IT281 返高雄", time: "08:30 還車・11:25 起飛", detail: "08:30 還車搭免費接駁約 08:50–09:00 抵 T2 3F 報到託運（訂單 1616336400574030），11:25 起飛、15:05 降落高雄小港。", badge: "2" }
+        ],
+        segments: [
+          { from: PLACES.naritaAirbnb, to: PLACES.naritaAirport, color: "#059669", label: "07:45 開車加油赴機場還車（08:30 還車）", dashed: false }
+        ]
+      }
+    ];
+
+    const map = L.map("route-map", {
+      zoomControl: true,
+      scrollWheelZoom: true
+    }).setView([35.58, 139.65], 9);
+
+    const topoLayer = L.tileLayer(
+      "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
+      {
+        maxZoom: 18,
+        attribution: "Tiles &copy; Esri &mdash; Esri, USGS, Esri Japan, METI"
+      }
+    );
+
+    const streetLayer = L.tileLayer(
+      "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+      {
+        maxZoom: 18,
+        attribution: "Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ, Esri Japan, METI"
+      }
+    );
+
+    topoLayer.addTo(map);
+    let activeBase = "topo";
+
+    const slideLayerGroup = L.layerGroup().addTo(map);
+    let currentSlideIdx = 0;
+    let currentMarkers = [];
+    let currentBounds = null;
+
+    const tabsEl = document.getElementById("slide-tabs");
+    const btnPrev = document.getElementById("btn-prev");
+    const btnNext = document.getElementById("btn-next");
+    const counterEl = document.getElementById("slide-counter");
+    const mapDotEl = document.getElementById("map-badge-dot");
+    const mapTitleEl = document.getElementById("map-header-title");
+    const mapModePillEl = document.getElementById("map-mode-pill");
+    const mapLegendEl = document.getElementById("map-legend");
+    const slideKickerEl = document.getElementById("slide-kicker");
+    const slideStayEl = document.getElementById("slide-stay");
+    const slideTitleEl = document.getElementById("slide-title");
+    const slideSummaryEl = document.getElementById("slide-summary");
+    const stopListEl = document.getElementById("stop-list");
+    const tipTitleEl = document.getElementById("slide-tip-title");
+    const tipBodyEl = document.getElementById("slide-tip-body");
+    const btnRefocus = document.getElementById("btn-refocus");
+    const btnTopo = document.getElementById("btn-layer-topo");
+    const btnStreet = document.getElementById("btn-layer-street");
+
+    function createNumberedIcon(text, bgColor) {
+      return L.divIcon({
+        className: "",
+        html: `<div class="custom-pin" style="width:30px;height:30px;background:${bgColor};">${text}</div>`,
+        iconSize: [30, 30],
+        iconAnchor: [15, 15],
+        popupAnchor: [0, -16]
+      });
+    }
+
+    function createFujiIcon() {
+      return L.divIcon({
+        className: "",
+        html: `<div class="fuji-badge">▲ 富士山 3,776m</div>`,
+        iconSize: [110, 24],
+        iconAnchor: [55, 12]
+      });
+    }
+
+    function renderTabs() {
+      tabsEl.innerHTML = "";
+      SLIDES.forEach((s, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const isActive = idx === currentSlideIdx;
+        btn.className = isActive
+          ? "shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-[#184E59] shadow-sm transition"
+          : "shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-teal-100 hover:bg-teal-800/70 transition";
+        btn.innerHTML = `<span class="w-2 h-2 rounded-full" style="background:${s.color};"></span><span>${s.tab}</span>`;
+        btn.addEventListener("click", () => goToSlide(idx));
+        tabsEl.appendChild(btn);
+      });
+    }
+
+    function renderSlide(idx) {
+      const slide = SLIDES[idx];
+      currentSlideIdx = idx;
+      slideLayerGroup.clearLayers();
+      currentMarkers = [];
+
+      counterEl.textContent = `${String(idx + 1).padStart(2, "0")} / ${String(SLIDES.length).padStart(2, "0")}`;
+      btnPrev.disabled = idx === 0;
+      btnNext.disabled = idx === SLIDES.length - 1;
+      mapDotEl.style.background = slide.color;
+      mapTitleEl.textContent = `${slide.tab}｜地理路線檢視`;
+      mapModePillEl.textContent = slide.mode;
+
+      slideKickerEl.textContent = slide.kicker;
+      slideStayEl.textContent = slide.stay;
+      slideTitleEl.textContent = slide.title;
+      slideSummaryEl.textContent = slide.summary;
+      tipTitleEl.textContent = slide.tipTitle;
+      tipBodyEl.textContent = slide.tipBody;
+
+      renderTabs();
+
+      if (slide.id === "overview" || slide.id === "day2" || slide.id === "day3") {
+        L.marker([PLACES.mtFuji.lat, PLACES.mtFuji.lng], {
+          icon: createFujiIcon(),
+          interactive: false
+        }).addTo(slideLayerGroup);
+      }
+
+      const latlngsForBounds = [];
+      slide.segments.forEach((seg) => {
+        const pts = [
+          [seg.from.lat, seg.from.lng],
+          [seg.to.lat, seg.to.lng]
+        ];
+        latlngsForBounds.push(pts[0], pts[1]);
+
+        const poly = L.polyline(pts, {
+          color: seg.color,
+          weight: seg.dashed ? 3.5 : 4.5,
+          opacity: 0.9,
+          dashArray: seg.dashed ? "8, 8" : null
+        }).addTo(slideLayerGroup);
+
+        if (seg.label) {
+          poly.bindTooltip(seg.label, {
+            sticky: true,
+            className: "pin-label-tooltip"
+          });
+        }
+      });
+
+      stopListEl.innerHTML = "";
+      const overviewPalette = ["#184E59", "#0F766E", "#D97706", "#EA580C", "#7C3AED", "#DC2626", "#0284C7"];
+      slide.stops.forEach((stop, sIdx) => {
+        const pos = [stop.place.lat, stop.place.lng];
+        latlngsForBounds.push(pos);
+
+        const pinColor = slide.isOverview
+          ? overviewPalette[sIdx % overviewPalette.length]
+          : slide.color;
+
+        const marker = L.marker(pos, {
+          icon: createNumberedIcon(stop.badge, pinColor)
+        }).addTo(slideLayerGroup);
+
+        marker.bindTooltip(stop.place.short, {
+          permanent: true,
+          direction: "top",
+          offset: [0, -14],
+          className: "pin-label-tooltip"
+        });
+
+        marker.bindPopup(`
+          <div style="min-width:190px;max-width:240px;">
+            <div style="font-size:11px;font-weight:700;color:${pinColor};margin-bottom:2px;">${stop.time}</div>
+            <div style="font-size:13px;font-weight:800;color:#0f172a;margin-bottom:4px;">${stop.label}</div>
+            <div style="font-size:12px;color:#334155;">${stop.detail}</div>
+          </div>
+        `);
+
+        currentMarkers.push(marker);
+
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "w-full text-left p-2.5 rounded-xl border border-slate-200 hover:border-[#184E59] hover:bg-teal-50/40 transition flex items-start gap-2.5 group";
+        card.innerHTML = `
+          <span class="shrink-0 w-6 h-6 rounded-full text-white text-xs font-bold flex items-center justify-center mt-0.5 shadow-xs" style="background:${pinColor};">${stop.badge}</span>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-800 group-hover:text-[#184E59] truncate">${stop.label}</span>
+            </div>
+            <div class="text-[11px] font-semibold text-[#B25634] mt-0.5">${stop.time}</div>
+            <p class="text-[11px] text-slate-600 mt-0.5 leading-snug">${stop.detail}</p>
+          </div>
+        `;
+        card.addEventListener("click", () => {
+          const targetZoom = slide.id === "day4" ? 14 : slide.id === "day1" || slide.id === "day7" ? 13 : 12;
+          map.flyTo(pos, Math.max(map.getZoom(), targetZoom), { duration: 0.7 });
+          marker.openPopup();
+        });
+        stopListEl.appendChild(card);
+      });
+
+      if (slide.isOverview) {
+        mapLegendEl.innerHTML = `
+          <div class="font-bold text-slate-800 mb-1">各日動線色標</div>
+          <div class="flex items-center gap-1.5"><span class="w-4 h-1 rounded bg-[#0F766E]"></span><span>Day 2：成田 → 河口湖冬花火</span></div>
+          <div class="flex items-center gap-1.5"><span class="w-4 h-1 rounded bg-[#D97706]"></span><span>Day 3：金山 → 鎌倉 → 淺草</span></div>
+          <div class="flex items-center gap-1.5"><span class="w-4 border-t-2 border-dashed border-[#7C3AED]"></span><span>Day 4：地鐵玩原宿・澀谷・都廳</span></div>
+          <div class="flex items-center gap-1.5"><span class="w-4 h-1 rounded bg-[#DC2626]"></span><span>Day 5：龜有 → 淺草夜景 → 成田 Airbnb</span></div>
+          <div class="flex items-center gap-1.5"><span class="w-4 h-1 rounded bg-[#0284C7]"></span><span>Day 6：自駕水鄉佐原＆成田山</span></div>
+        `;
+      } else {
+        mapLegendEl.innerHTML = `
+          <div class="font-bold text-slate-800 mb-1">圖例說明</div>
+          <div class="flex items-center gap-1.5"><span class="w-5 h-1 rounded" style="background:${slide.color};"></span><span>實線：自駕移動</span></div>
+          <div class="flex items-center gap-1.5"><span class="w-5 border-t-2 border-dashed" style="border-color:${slide.color};"></span><span>虛線：接駁車／電車／步行</span></div>
+        `;
+      }
+
+      if (latlngsForBounds.length > 0) {
+        currentBounds = L.latLngBounds(latlngsForBounds);
+        const maxZoomCap = slide.id === "day4" ? 13 : slide.id === "day1" || slide.id === "day7" ? 12 : 11;
+        map.fitBounds(currentBounds, { padding: [52, 52], maxZoom: maxZoomCap });
+      }
+    }
+
+    function goToSlide(idx) {
+      if (idx < 0 || idx >= SLIDES.length) return;
+      renderSlide(idx);
+    }
+
+    btnPrev.addEventListener("click", () => goToSlide(currentSlideIdx - 1));
+    btnNext.addEventListener("click", () => goToSlide(currentSlideIdx + 1));
+    btnRefocus.addEventListener("click", () => {
+      if (currentBounds) {
+        const slide = SLIDES[currentSlideIdx];
+        const maxZoomCap = slide.id === "day4" ? 13 : slide.id === "day1" || slide.id === "day7" ? 12 : 11;
+        map.fitBounds(currentBounds, { padding: [52, 52], maxZoom: maxZoomCap });
+      }
+    });
+
+    btnTopo.addEventListener("click", () => {
+      if (activeBase === "topo") return;
+      map.removeLayer(streetLayer);
+      topoLayer.addTo(map);
+      activeBase = "topo";
+      btnTopo.className = "px-2.5 py-1.5 rounded-md font-semibold bg-white text-[#184E59] shadow-sm transition";
+      btnStreet.className = "px-2.5 py-1.5 rounded-md font-semibold text-teal-100 hover:text-white transition";
+    });
+
+    btnStreet.addEventListener("click", () => {
+      if (activeBase === "street") return;
+      map.removeLayer(topoLayer);
+      streetLayer.addTo(map);
+      activeBase = "street";
+      btnStreet.className = "px-2.5 py-1.5 rounded-md font-semibold bg-white text-[#184E59] shadow-sm transition";
+      btnTopo.className = "px-2.5 py-1.5 rounded-md font-semibold text-teal-100 hover:text-white transition";
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") goToSlide(currentSlideIdx - 1);
+      if (e.key === "ArrowRight") goToSlide(currentSlideIdx + 1);
+    });
+
+    renderSlide(0);
+    setTimeout(() => map.invalidateSize(), 250);
+  </script>
+</body>
+</html>
