@@ -198,17 +198,17 @@
         lat: 35.36083,
         lng: 138.72750
       },
-      kanayama: {
-        name: "ふもとっぱら・金山テラス（朝霧高原）",
-        short: "金山テラス",
-        lat: 35.41331,
-        lng: 138.59119
+      oshinoHakkai: {
+        name: "忍野八海（富士山湧泉古村・免費入村）",
+        short: "忍野八海",
+        lat: 35.46010,
+        lng: 138.83280
       },
-      asagiriMichi: {
-        name: "道の駅 朝霧高原（鮮乳霜淇淋・伴手禮）",
-        short: "朝霧道之驛",
-        lat: 35.42420,
-        lng: 138.58770
+      thePark: {
+        name: "THE PARK 山中湖店（湖景舒芙蕾早午餐・備案 FUJIMI CAFE）",
+        short: "THE PARK 山中湖",
+        lat: 35.42920,
+        lng: 138.89190
       },
       enoshima: {
         name: "江之島入口老街（あさひ本店現壓章魚仙貝）",
@@ -326,7 +326,7 @@
         tab: "全程總覽",
         kicker: "OVERVIEW・7 天 6 夜地理總覽",
         title: "順時針大環線＋東北水鄉佐原：山、海、都心、古鎮一次收錄",
-        summary: "Day 2–7 租車 5 天（2/7 10:00 → 2/12 08:30）走完「成田 → 河口湖冬花火 → 金山テラス → 鎌倉 → 東京 → 佐原 → 成田機場還車」順暢環線；全趟精簡為豪德寺＋淺草雷門 2 座寺廟。",
+        summary: "Day 2–7 租車 5 天（2/7 10:00 → 2/12 08:30）走完「成田 → 河口湖冬花火 → 忍野八海＆山中湖 → 鎌倉 → 東京 → 佐原 → 成田機場還車」順暢環線；全趟精簡為豪德寺＋淺草雷門 2 座寺廟。",
         mode: "總覽（5 天自駕＋Day 4 地鐵）",
         stay: "愛迪星×1｜河口湖 Airbnb×1｜東京 Airbnb×2｜成田 Airbnb×2",
         color: "#184E59",
@@ -336,7 +336,7 @@
         stops: [
           { place: PLACES.naritaAirport, label: "起終點｜成田機場 NRT", time: "2/6 抵・2/12 還車返高", detail: "已訂票（訂單 1616336400574030）：去捷星 GK018（18:30 T3）／回虎航 IT281（11:25 T2，08:30 還車）。", badge: "起" },
           { place: PLACES.kawaguchikoNorth, label: "Day 2｜河口湖＆冬花火", time: "2/7（日・初二）", detail: "睡飽 10:00 取雪胎車直奔河口湖（2.5–2.75h），20:00 看唯一週末場冬花火。", badge: "D2" },
-          { place: PLACES.kanayama, label: "Day 3 上午｜金山テラス＆朝霧道之驛", time: "2/8（一・初三）", detail: "沿國道 139 南下朝霧高原（40 分），早午餐後順停道之驛吃鮮乳霜淇淋。", badge: "D3" },
+          { place: PLACES.oshinoHakkai, label: "Day 3 上午｜忍野八海＆山中湖 THE PARK", time: "2/8（一・初三）", detail: "10:00 出發開 20 分逛忍野八海湧泉，再 10 分赴山中湖 THE PARK 享湖景舒芙蕾早午餐（備案 FUJIMI CAFE）。", badge: "D3" },
           { place: PLACES.shichirigahama, label: "Day 3 午後｜江之島→平交道→七里濱→鐵塔", time: "2/8（一・初三）", detail: "由西往東零折返：江之島章魚仙貝、腰越平交道、Pacific DRIVE-IN 夕陽，晚間鐵塔雙機位＋麻布十番晚餐。", badge: "D3" },
           { place: PLACES.tokyoMetGov, label: "Day 4｜築地・SUBA VS・都廳・TAKEDA", time: "2/9（二・初四）", detail: "車停住處搭地鐵；築地帝王蟹、澀谷 SUBA VS、SHIBUYA SKY、免費都廳光雕與 TAKEDA 燒肉。", badge: "D4" },
           { place: PLACES.kameari, label: "Day 5｜龜有・敘敘苑・淺草慢逛＆夜景", time: "2/10（三・初五）", detail: "龜有巡禮、晴空塔敘敘苑與淺草必逛清單（Miffy、貓咪仙貝、UNIQLO、8F 免費夜景），18:30 返成田。", badge: "D5" },
@@ -344,8 +344,8 @@
         ],
         segments: [
           { from: PLACES.naritaAirport, to: PLACES.kawaguchikoNorth, color: "#0F766E", label: "Day 2 成田→河口湖（2.5–3h）", dashed: false },
-          { from: PLACES.kawaguchikoNorth, to: PLACES.kanayama, color: "#D97706", label: "Day 3 河口湖→金山テラス（40分）", dashed: false },
-          { from: PLACES.kanayama, to: PLACES.shichirigahama, color: "#D97706", label: "Day 3 金山→鎌倉七里濱（2–2.5h）", dashed: false },
+          { from: PLACES.kawaguchikoNorth, to: PLACES.oshinoHakkai, color: "#D97706", label: "Day 3 河口湖→忍野八海＆山中湖（30分）", dashed: false },
+          { from: PLACES.oshinoHakkai, to: PLACES.shichirigahama, color: "#D97706", label: "Day 3 山中湖→鎌倉七里濱（1.75–2h）", dashed: false },
           { from: PLACES.shichirigahama, to: PLACES.asakusaView, color: "#D97706", label: "Day 3 鎌倉→東京住處（1.5–2h）", dashed: false },
           { from: PLACES.asakusaView, to: PLACES.tokyoMetGov, color: "#7C3AED", label: "Day 4 地鐵玩築地・澀谷・新宿", dashed: true },
           { from: PLACES.asakusaView, to: PLACES.kameari, color: "#DC2626", label: "Day 5 淺草→龜有→淺草夜景", dashed: false },
@@ -401,26 +401,27 @@
         id: "day3",
         tab: "Day 3 (2/8)",
         kicker: "DAY 3・2027/02/08（一・初三）",
-        title: "朝霧高原 → 江之島章魚仙貝 → 七里濱夕陽 → 東京鐵塔＆麻布十番",
-        summary: "採由西往東零折返山海線：上午金山テラス＋朝霧道之驛霜淇淋，午後先吃江之島章魚仙貝再往東拍平交道、於七里ヶ浜 Pacific DRIVE-IN 看夕陽，晚上東京鐵塔雙機位＋麻布十番吃飽入住。",
+        title: "忍野八海 → 山中湖早午餐 → 江之島章魚仙貝 → 七里濱夕陽 → 東京鐵塔",
+        summary: "採東向零折返山海線：10:00 退房逛忍野八海湧泉、山中湖 THE PARK 湖景舒芙蕾早午餐（備案御殿場 FUJIMI CAFE），午後江之島章魚仙貝→平交道→七里ヶ浜看夕陽，晚上東京鐵塔雙機位＋麻布十番吃飽入住。",
         mode: "自駕第 2 天（由西往東零折返）",
         stay: "住：Sky Tree Stay Hotel（第 3 晚・Airbnb）",
         color: "#D97706",
-        tipTitle: "零折返海線＆無現金支付提醒",
-        tipBody: "海線採「江之島（西）→腰越／平交道→七里ヶ浜（東）」零折返；Pacific DRIVE-IN 冬季 L.O. 17:00 且僅無現金支付；下訂 Sky Tree Stay 前確認可停 4.70m Noah。",
+        tipTitle: "早午餐備案＆零折返海線提醒",
+        tipBody: "若 THE PARK 遇不定休或客滿，往湘南開 30 分改吃御殿場 FUJIMI CAFE（24 免費車位）；海線依序江之島→平交道→七里ヶ浜零折返，Pacific DRIVE-IN 冬季 L.O. 17:00 且 100% 無現金。",
         stops: [
-          { place: PLACES.kanayama, label: "金山テラス ＆ 朝霧高原道之驛", time: "10:45–12:45", detail: "10:00 河口湖出發；金山テラス窗景早午餐（¥500/2h）後開 3 分順停道之驛吃鮮乳霜淇淋。", badge: "1" },
-          { place: PLACES.enoshima, label: "江之島老街・あさひ本店章魚仙貝", time: "14:30–15:25", detail: "由靜岡下來最先抵達（最西）；吃現壓大片章魚仙貝與吻仔魚可樂餅（不進神社）。", badge: "2" },
-          { place: PLACES.kamakuraCrossing, label: "腰越らっこ公園＆鎌倉高校前平交道", time: "15:30–16:15", detail: "沿國道 134 往東開 5 分鐘，拍江之電綠皮電車與海岸平交道。", badge: "3" },
-          { place: PLACES.shichirigahama, label: "七里ヶ浜・Pacific DRIVE-IN 看夕陽", time: "16:15–17:20", detail: "往東 3 分停海邊大車格，喝海景下午茶（L.O. 17:00・無現金）配 17:15 湘南夕陽。", badge: "4" },
-          { place: PLACES.tokyoTower, label: "東京鐵塔雙機位快閃", time: "18:45–19:30", detail: "芝公園草坪拍正面完整紅白鐵塔＋順走 5 分看豆腐屋 UKAI 旁網美樓梯。", badge: "5" },
-          { place: PLACES.azabuJuban, label: "麻布十番商店街晚餐", time: "19:35–20:40", detail: "離鐵塔 5 分車程，吃拉麵／烏龍麵／今川燒，吃飽直接開回住處。", badge: "6" },
-          { place: PLACES.asakusaView, label: "東京 Airbnb（Sky Tree Stay）", time: "21:05 入住", detail: "由麻布十番開車 25 分抵達（3 房 2 衛免費停車，2 晚 NT$9,820；備案：YUWA亭／HYSD）。", badge: "7" }
+          { place: PLACES.oshinoHakkai, label: "忍野八海（富士山湧泉古村）", time: "10:20–11:15", detail: "10:00 河口湖出發開 20 分抵；免費入村看清澈湧泉、茅草屋與水車（陰天也出片）。", badge: "1" },
+          { place: PLACES.thePark, label: "THE PARK 山中湖店（湖景早午餐）", time: "11:25–12:40", detail: "開 10 分抵，免費停車（平日 L.O. 15:00），吃舒芙蕾鬆餅＋鹹食早午餐；備案：御殿場 FUJIMI CAFE。", badge: "2" },
+          { place: PLACES.enoshima, label: "江之島老街・あさひ本店章魚仙貝", time: "14:30–15:25", detail: "由山中湖走東富士五湖→東名高速（約 1.75h）；吃現壓章魚仙貝與吻仔魚可樂餅（不進神社）。", badge: "3" },
+          { place: PLACES.kamakuraCrossing, label: "腰越らっこ公園＆鎌倉高校前平交道", time: "15:30–16:15", detail: "沿國道 134 往東開 5 分鐘，拍江之電綠皮電車與海岸平交道。", badge: "4" },
+          { place: PLACES.shichirigahama, label: "七里ヶ浜・Pacific DRIVE-IN 看夕陽", time: "16:15–17:20", detail: "往東 3 分停海邊大車格，喝海景下午茶（L.O. 17:00・無現金）配 17:15 湘南夕陽。", badge: "5" },
+          { place: PLACES.tokyoTower, label: "東京鐵塔雙機位快閃", time: "18:45–19:30", detail: "芝公園草坪拍正面完整紅白鐵塔＋順走 5 分看豆腐屋 UKAI 旁網美樓梯。", badge: "6" },
+          { place: PLACES.azabuJuban, label: "麻布十番商店街晚餐", time: "19:35–20:40", detail: "離鐵塔 5 分車程，吃拉麵／烏龍麵／今川燒，吃飽直接開回住處。", badge: "7" },
+          { place: PLACES.asakusaView, label: "東京 Airbnb（Sky Tree Stay）", time: "21:05 入住", detail: "由麻布十番開車 25 分抵達（3 房 2 衛免費停車，2 晚 NT$9,820；備案：YUWA亭／HYSD）。", badge: "8" }
         ],
         segments: [
-          { from: PLACES.kawaguchikoStay, to: PLACES.kanayama, color: "#D97706", label: "國道 139 南下（40 分）", dashed: false },
-          { from: PLACES.kanayama, to: PLACES.asagiriMichi, color: "#D97706", label: "順停道之驛（3 分）", dashed: false },
-          { from: PLACES.asagiriMichi, to: PLACES.enoshima, color: "#D97706", label: "新東名／東名→江之島（1.75h）", dashed: false },
+          { from: PLACES.kawaguchikoStay, to: PLACES.oshinoHakkai, color: "#D97706", label: "河口湖→忍野八海（20 分）", dashed: false },
+          { from: PLACES.oshinoHakkai, to: PLACES.thePark, color: "#D97706", label: "忍野八海→山中湖（10 分）", dashed: false },
+          { from: PLACES.thePark, to: PLACES.enoshima, color: "#D97706", label: "東富士五湖→東名→江之島（1.75h）", dashed: false },
           { from: PLACES.enoshima, to: PLACES.kamakuraCrossing, color: "#EA580C", label: "海線往東 5 分（零折返）", dashed: false },
           { from: PLACES.kamakuraCrossing, to: PLACES.shichirigahama, color: "#EA580C", label: "往東 3 分抵七里ヶ浜", dashed: false },
           { from: PLACES.shichirigahama, to: PLACES.tokyoTower, color: "#D97706", label: "首都高北上→東京鐵塔（1.5h）", dashed: false },
@@ -717,7 +718,7 @@
         mapLegendEl.innerHTML = `
           <div class="font-bold text-slate-800 mb-1">各日動線色標</div>
           <div class="flex items-center gap-1.5"><span class="w-4 h-1 rounded bg-[#0F766E]"></span><span>Day 2：成田 → 河口湖冬花火</span></div>
-          <div class="flex items-center gap-1.5"><span class="w-4 h-1 rounded bg-[#D97706]"></span><span>Day 3：金山 → 鎌倉 → 淺草</span></div>
+          <div class="flex items-center gap-1.5"><span class="w-4 h-1 rounded bg-[#D97706]"></span><span>Day 3：忍野八海 → 山中湖 → 鎌倉 → 東京</span></div>
           <div class="flex items-center gap-1.5"><span class="w-4 border-t-2 border-dashed border-[#7C3AED]"></span><span>Day 4：地鐵玩原宿・澀谷・都廳</span></div>
           <div class="flex items-center gap-1.5"><span class="w-4 h-1 rounded bg-[#DC2626]"></span><span>Day 5：龜有 → 淺草夜景 → 成田 Airbnb</span></div>
           <div class="flex items-center gap-1.5"><span class="w-4 h-1 rounded bg-[#0284C7]"></span><span>Day 6：自駕水鄉佐原＆成田山</span></div>
