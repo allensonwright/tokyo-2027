@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>富士山 2027 住宿投票｜一人兩票</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .fuji-hero {
+      background: linear-gradient(135deg, #0f2942 0%, #1e3a5f 55%, #2b5278 100%);
+    }
+    .card-selected {
+      box-shadow: 0 0 0 2.5px #2563eb, 0 12px 24px -8px rgba(37, 99, 235, 0.25);
+    }
+    .img-fallback-bg {
+      background: linear-gradient(135deg, #1e3a5f 0%, #3b82f6 50%, #93c5fd 100%);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-slide-up { animation: slideUp 0.22s ease-out; }
+  </style>
+</head>
+<body class="min-h-screen pb-32 antialiased">
+
+  <!-- Header / Hero -->
+  <header class="fuji-hero text-white relative overflow-hidden">
+    <svg class="absolute bottom-0 right-0 w-72 h-40 opacity-15 pointer-events-none select-none" viewBox="0 0 320 180" fill="none" aria-hidden="true">
+      <path d="M10 180 L135 45 L160 65 L185 45 L310 180 Z" fill="white"/>
+      <path d="M135 45 L160 65 L185 45 L205 68 L180 78 L160 68 L140 78 L115 68 Z" fill="#bfdbfe"/>
+    </svg>
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-7 sm:py-9 relative z-10">
+      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-medium tracking-wide text-sky-100 mb-3">
+            <i data-lucide="mountain" class="w-3.5 h-3.5"></i>
+            <span>2027/02/07（日）– 02/08（一）· 1 晚 · 5 位大人自駕</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">富士山住宿投票站</h1>
+          <p class="text-sky-100/90 text-sm sm:text-base mt-1.5 max-w-2xl">
+            從 Airbnb 心願單精選 7 間包棟房源。請輸入姓名並選出你最想住的 <strong class="text-white underline decoration-amber-300 decoration-2 underline-offset-4">2 間房源（一人兩票）</strong>！
+          </p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a href="https://www.airbnb.com.tw/wishlists/invite/38de9b69-92b6-442d-9d11-d6c41b2cc006?s=67&unique_share_id=025f9ec2-4f49-4858-8035-157beb32067e"
+             target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-sm font-medium transition">
+            <i data-lucide="external-link" class="w-4 h-4"></i>
+            <span>原始心願單</span>
+          </a>
+          <button id="cloudRefreshBtn" type="button"
+                  class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-400/20 hover:bg-emerald-400/30 border border-emerald-300/40 text-emerald-100 text-sm font-medium transition">
+            <i data-lucide="cloud" class="w-4 h-4"></i>
+            <span id="cloudStatusLabel">雲端同步中</span>
+          </button>
+          <button id="headerShareBtn" type="button"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 text-sm font-semibold transition shadow-sm">
+            <i data-lucide="share-2" class="w-4 h-4"></i>
+            <span>分享 / 合併票數</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center gap-1.5 mt-6 bg-slate-900/30 p-1 rounded-xl w-fit max-w-full overflow-x-auto no-scrollbar" aria-label="主要功能分頁">
+        <button type="button" data-tab="vote" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="vote" class="w-4 h-4"></i>
+          <span>房源投票</span>
+          <span class="px-1.5 py-0.5 text-xs rounded-md bg-white/20">7</span>
+        </button>
+        <button type="button" data-tab="compare" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="table-2" class="w-4 h-4"></i>
+          <span>規格對照表</span>
+        </button>
+        <button type="button" data-tab="results" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+          <span>開票與同步</span>
+          <span id="navVoteCount" class="px-1.5 py-0.5 text-xs rounded-md bg-white/20">0 人</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 mt-6">
+
+    <!-- TAB 1: VOTE -->
+    <section id="tab-vote" class="space-y-5">
+      <!-- Voter Info Panel -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+        <div class="flex flex-col lg:flex-row lg:items-center gap-4 justify-between">
+          <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="voterNameInput" class="block text-xs font-semibold text-slate-600 mb-1">
+                你的名字（必填，一人兩票）
+              </label>
+              <div class="relative">
+                <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input id="voterNameInput" type="text" maxlength="24" placeholder="例如：威甫、小明..."
+                       class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition" />
+              </div>
+            </div>
+            <div>
+              <label for="voterCommentInput" class="block text-xs font-semibold text-slate-600 mb-1">
+                投票理由／備註（選填）
+              </label>
+              <div class="relative">
+                <i data-lucide="message-square" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input id="voterCommentInput" type="text" maxlength="80" placeholder="例如：屋頂看富士山超讚、停車方便..."
+                       class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition" />
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 lg:pl-4 lg:border-l lg:border-slate-200">
+            <div id="editingBanner" class="hidden w-full sm:w-auto inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium">
+              <span>正在修改投票</span>
+              <button id="cancelEditBtn" type="button" class="underline font-semibold hover:text-amber-950">取消</button>
+            </div>
+            <div class="flex items-center gap-2 text-xs text-slate-600 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
+              <i data-lucide="info" class="w-4 h-4 text-blue-600 shrink-0"></i>
+              <span>點選下方卡片的「投這間」可選 <strong>1～2 間</strong>，同名重投會自動更新票數。</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter & Sort Bar -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-1.5 flex-wrap" id="areaFilterGroup">
+          <button type="button" data-area="all" class="area-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition">全部區域 (7)</button>
+          <button type="button" data-area="富士河口湖町" class="area-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition">富士河口湖町 (5)</button>
+          <button type="button" data-area="富士吉田市" class="area-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition">富士吉田市 (2)</button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <label for="sortSelect" class="text-xs font-medium text-slate-500 whitespace-nowrap">排序：</label>
+          <select id="sortSelect" class="text-xs sm:text-sm bg-white border border-slate-300 rounded-xl px-3 py-1.5 font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="default">心願單原始順序</option>
+            <option value="votes">目前得票由高到低</option>
+            <option value="price_asc">價格由低到高</option>
+            <option value="rating_desc">評分由高到低</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Listings Grid -->
+      <div id="listingsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- TAB 2: COMPARE TABLE -->
+    <section id="tab-compare" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">7 間富士山房源規格一覽</h2>
+            <p class="text-xs text-slate-500 mt-0.5">價格依據 Airbnb 2027/02/07–02/08（1 晚、5 位大人）即時查詢，每人均攤以 5 人平分估算。</p>
+          </div>
+          <span class="text-xs text-slate-500 bg-slate-100 px-3 py-1 rounded-full w-fit">向右滑動可看完整欄位 →</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm min-w-[900px]">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                <th class="py-3 px-4 font-semibold">房源</th>
+                <th class="py-3 px-3 font-semibold">區域</th>
+                <th class="py-3 px-3 font-semibold text-right">每晚總價 (TWD)</th>
+                <th class="py-3 px-3 font-semibold text-right">每人均攤 (÷5)</th>
+                <th class="py-3 px-3 font-semibold text-center">評分</th>
+                <th class="py-3 px-3 font-semibold">房型配置</th>
+                <th class="py-3 px-3 font-semibold">停車資訊</th>
+                <th class="py-3 px-3 font-semibold">關鍵亮點與注意</th>
+                <th class="py-3 px-3 font-semibold text-center">目前得票</th>
+              </tr>
+            </thead>
+            <tbody id="compareTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: RESULTS & SYNC -->
+    <section id="tab-results" class="hidden space-y-5">
+      <!-- KPI Row -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" id="kpiRow"></div>
+
+      <!-- Chart + Leaderboard -->
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-5">
+        <div class="lg:col-span-3 bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="bar-chart-2" class="w-4 h-4 text-blue-600"></i>
+              <span>各房源得票分布</span>
+            </h2>
+            <span class="text-xs text-slate-500">一人兩票即時統計</span>
+          </div>
+          <div class="relative h-80 w-full">
+            <canvas id="resultsChart"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="users" class="w-4 h-4 text-blue-600"></i>
+              <span>同伴投票紀錄</span>
+            </h2>
+            <button id="clearAllVotesBtn" type="button" class="text-xs text-rose-600 hover:text-rose-700 font-medium hover:underline">
+              清空全部
+            </button>
+          </div>
+          <div id="voterHistoryList" class="space-y-2.5 flex-1 overflow-y-auto max-h-72 pr-1"></div>
+        </div>
+      </div>
+
+      <!-- Detailed Ranking Cards -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <h2 class="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
+          <i data-lucide="trophy" class="w-4 h-4 text-amber-500"></i>
+          <span>完整得票排行榜</span>
+        </h2>
+        <div id="leaderboardList" class="space-y-3"></div>
+      </div>
+
+      <!-- Multi-device Sync & LINE Export -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="refresh-cw" class="w-4 h-4 text-blue-600"></i>
+            <span>跨裝置分享與合併同伴票數</span>
+          </h2>
+          <p class="text-xs text-slate-500 mt-1">
+            本網頁為純前端單檔應用，票數儲存於瀏覽器。每位同伴投完後可點「複製投票碼」貼到 LINE 群組，由主揪貼到下方一次合併所有人票數！
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-2.5">
+          <button id="copyShareUrlBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition">
+            <i data-lucide="link" class="w-4 h-4"></i>
+            <span>複製含票數連結</span>
+          </button>
+          <button id="copyVoteCodeBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">
+            <i data-lucide="code-2" class="w-4 h-4"></i>
+            <span>複製投票同步碼</span>
+          </button>
+          <button id="copyLineSummaryBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
+            <i data-lucide="message-circle" class="w-4 h-4"></i>
+            <span>複製 LINE 戰況摘要</span>
+          </button>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100">
+          <label for="importCodeInput" class="block text-xs font-semibold text-slate-700 mb-1.5">
+            合併匯入同伴的投票同步碼（或含 #votes= 的連結）：
+          </label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="importCodeInput" type="text" placeholder="貼上同伴傳來的同步碼或網址..."
+                   class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <button id="mergeVotesBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition shrink-0">
+              合併匯入
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Sticky Bottom Ballot Bar -->
+  <div id="ballotBar" class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-lg z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="flex items-center justify-center w-11 h-11 rounded-xl bg-blue-50 border border-blue-200 text-blue-700 font-bold text-sm shrink-0">
+          <span id="selectedCountBadge">0/2</span>
+        </div>
+        <div class="min-w-0">
+          <p class="text-xs font-semibold text-slate-500" id="ballotStatusTitle">尚未選擇房源（每人最多投 2 票）</p>
+          <div id="selectedPills" class="flex items-center gap-1.5 flex-wrap mt-0.5">
+            <span class="text-xs text-slate-400">請點擊上方房源卡片的「投這間」</span>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="clearSelectionBtn" type="button" class="hidden px-3 py-2.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100 text-sm font-medium transition">
+          重選
+        </button>
+        <button id="submitVoteBtn" type="button"
+                class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-sm font-semibold transition shadow-sm">
+          <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+          <span id="submitVoteBtnLabel">送出我的投票</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Listing Detail Modal -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[88vh] overflow-y-auto shadow-2xl animate-slide-up">
+      <div id="detailModalContent"></div>
+    </div>
+  </div>
+
+  <!-- In-page Confirm Modal -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl animate-slide-up">
+      <h3 id="confirmModalTitle" class="text-lg font-bold text-slate-900">確認操作</h3>
+      <p id="confirmModalMessage" class="text-sm text-slate-600 mt-2"></p>
+      <div class="flex items-center justify-end gap-2 mt-5">
+        <button id="confirmCancelBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-medium">取消</button>
+        <button id="confirmOkBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">確認</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 space-y-2 pointer-events-none max-w-sm"></div>
+
+  <script>
+    // 【雲端同步設定】將 Google Apps Script 部署後的網址貼入下方引號內，即可全團跨裝置即時同步投票
+    const CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycbzEQ0j57JfHt7aMNMk3-koMCtlS-gUiU9oR-cEvY0xDW8WksMkXoHLzD-JDZEP_RntoMw/exec';
+    const STORAGE_KEY = 'fuji_2027_airbnb_votes_v1';
+    const MAX_VOTES_PER_PERSON = 2;
+    const GROUP_SIZE = 5;
+
+    const LISTINGS = [
+      {
+        id: 'fuji-1',
+        order: 1,
+        shortTitle: '富士山景觀 85㎡ 獨棟',
+        fullTitle: '富士山景觀｜寬敞85㎡｜免費停車｜近富士急樂園站｜新倉山淺間公園・忠靈塔',
+        area: '富士吉田市',
+        areaEn: 'Fujiyoshida',
+        host: 'Aya',
+        priceTwd: 7969,
+        origPriceTwd: 9238,
+        taxNote: '',
+        rating: 4.87,
+        reviews: 46,
+        badges: ['超讚房東', '可免費取消'],
+        capacity: '8 人',
+        roomsSummary: '2 房 · 6 床 · 2 衛',
+        sizeNote: '兩層獨棟 85㎡',
+        bedDetails: [
+          '臥室 1：3 張傳統單人床',
+          '臥室 2：2 張傳統單人床（需經過臥室 1 進入）',
+          '客廳：1 張日式床墊'
+        ],
+        parking: '免費停車（可停 4 輛）',
+        kitchenBath: '完整廚房 · 附洗衣機',
+        highlights: [
+          '二樓餐廳與廚房可直接眺望富士山景觀',
+          '免費停車位寬敞（最多可停 4 輛車）',
+          '入住日 12:00 起可免費寄放行李、自助入住',
+          '車程約 6–8 分鐘到河口湖交流道／富士急樂園／新倉山淺間公園'
+        ],
+        caveats: [
+          '進入臥室 2 需經過臥室 1（獨立隱私度需留意）',
+          '步行至富士急樂園站約 13 分鐘',
+          '全館禁菸、20:00 後禁止派對'
+        ],
+        url: 'https://www.airbnb.com.tw/rooms/1619901010260513399?adults=5&check_in=2027-02-07&check_out=2027-02-08',
+        image: 'https://a0.muscache.com/im/pictures/hosting/Hosting-1619901010260513399/original/59e5cc27-f7fd-4e05-8515-1ea5810d9f58.jpeg'
+      },
+      {
+        id: 'fuji-2',
+        order: 2,
+        shortTitle: '麻之葉 富士吉田（忠靈塔 2 分）',
+        fullTitle: '忠霊塔2分＊富士山ビュー散策＊一棟貸10名様で｜河口湖・富士急＊駐車3台＆駅も近く',
+        area: '富士吉田市',
+        areaEn: 'Fujiyoshida',
+        host: 'Happa',
+        priceTwd: 8549,
+        origPriceTwd: 10113,
+        taxNote: '另收住宿稅 ¥200/人/晚',
+        rating: 5.0,
+        reviews: 58,
+        badges: ['旅客精選榜首', '排名前 10%', '超讚房東'],
+        capacity: '10 人',
+        roomsSummary: '4 房 · 8 床 · 2 衛',
+        sizeNote: '60 年古民宅翻修 136㎡（1 浴室含浴缸＋2 廁所）',
+        bedDetails: [
+          '2F 臥室 1（葵 GREEN）：2 張單人床',
+          '2F 臥室 2（櫻花 SAKURA）：1 張雙人床',
+          '1F 臥室 3（碧 BLUE）：1 張雙人床',
+          '1F 臥室 4（10 疊和室）：4 組日式床墊'
+        ],
+        parking: '免費停車（可停 3 輛）',
+        kitchenBath: '附浴缸 · 2 廁所 · 和室暖桌',
+        highlights: [
+          '滿分 5.0 評價（旅客精選榜首、排名前 10%）',
+          '步行 2 分鐘即達新倉山淺間公園（忠靈塔）',
+          '4 間獨立臥室，5 人分房最輕鬆有隱私',
+          '附 Anker 行動投影機、黑膠唱片機、桌遊與和室暖桌'
+        ],
+        caveats: [
+          '每人每晚另加收 200 日圓住宿稅；心願單卡片價未見免費取消標記',
+          '緊鄰鐵路有列車經過聲、21:00–08:00 需保持安靜',
+          '無無線電視；冬季路面易結冰建議雪地胎'
+        ],
+        url: 'https://www.airbnb.com.tw/rooms/1653828547701472983?adults=5&check_in=2027-02-07&check_out=2027-02-08',
+        image: 'https://a0.muscache.com/im/pictures/hosting/Hosting-1653828547701472983/original/7ff89362-9e84-4bab-a2e0-793fd3efa210.jpeg'
+      },
+      {
+        id: 'fuji-3',
+        order: 3,
+        shortTitle: '寶榮別墅（櫻花富士花園）',
+        fullTitle: '寶榮別墅 - 樱花富士/富士山景/燒烤/獨立出租',
+        area: '富士河口湖町',
+        areaEn: 'Fujikawaguchiko',
+        host: 'Fujisakura',
+        priceTwd: 9208,
+        origPriceTwd: 10694,
+        taxNote: '',
+        rating: 4.87,
+        reviews: 348,
+        badges: ['旅客精選', '超讚房東', '可免費取消'],
+        capacity: '16+ 人',
+        roomsSummary: '5 房 · 19 床 · 2 衛',
+        sizeNote: '占地 600㎡／室內 160㎡（1 大浴缸浴室＋2 廁所）',
+        bedDetails: [
+          '臥室 1：3 張傳統單人床',
+          '臥室 2–5：各 4 張日式床墊'
+        ],
+        parking: '免費停車（可停 3 輛）',
+        kitchenBath: '完整廚房 · 按摩／熱水浴缸 · 洗衣機',
+        highlights: [
+          '348 則高分口碑評價，5 間獨立臥室空間超大',
+          '日式花園與露臺，可預約烤肉活動',
+          '附按摩／熱水浴缸、完整廚房與洗衣機',
+          '近河口湖站，免費停車可停 3 輛'
+        ],
+        caveats: [
+          '7 間中每晚總價最高（NT$ 9,208）',
+          '室內全面禁菸（室外設有吸菸區）'
+        ],
+        url: 'https://www.airbnb.com.tw/rooms/25897413?adults=5&check_in=2027-02-07&check_out=2027-02-08',
+        image: 'https://a0.muscache.com/im/pictures/2c49a9e0-5964-4cdc-add0-e92c2f3c78f0.jpg'
+      },
+      {
+        id: 'fuji-4',
+        order: 4,
+        shortTitle: '河口湖站 5 分・屋頂露台平房',
+        fullTitle: '可容納大批人士！步行 5 分鐘即可抵達河口湖站！從屋頂露台可俯瞰富士山的寬敞平房',
+        area: '富士河口湖町',
+        areaEn: 'Fujikawaguchiko',
+        host: 'Rakuwa',
+        priceTwd: 7652,
+        origPriceTwd: null,
+        taxNote: '',
+        rating: 4.61,
+        reviews: 190,
+        badges: ['可免費取消', '低於 60 天均價'],
+        capacity: '16+ 人',
+        roomsSummary: '4 房 · 12 床 · 2 衛',
+        sizeNote: '寬敞包棟平房',
+        bedDetails: [
+          '臥室 1：2 張小型雙人床',
+          '臥室 2：2 張小型雙人床',
+          '臥室 3：4 張日式床墊',
+          '臥室 4：4 張日式床墊'
+        ],
+        parking: '免費停車（門前路窄，建議停山對面停車場）',
+        kitchenBath: '大用餐區 · 酒吧櫃檯 · 50 吋電視＋Netflix 投影機',
+        highlights: [
+          '步行約 5 分鐘直達河口湖站，機能便利',
+          '私人屋頂花園露台可俯瞰富士山',
+          '4 間獨立臥室＋大用餐區、酒吧櫃檯與 Netflix 投影機',
+          '附免費停車、洗衣機與冷暖氣'
+        ],
+        caveats: [
+          '門前道路狹窄（8 人座大車停車需留意，建議停山對面）',
+          '7 間中評分相對較低（4.61 / 190 則）',
+          '不提供油與調味料、無正式燒烤設備、無一氧化碳警報器、裝有室外監視器'
+        ],
+        url: 'https://www.airbnb.com.tw/rooms/47163316?adults=5&check_in=2027-02-07&check_out=2027-02-08',
+        image: 'https://a0.muscache.com/im/pictures/miso/Hosting-47163316/original/2e74215f-454b-4800-b5d0-fe0d520b3780.jpeg'
+      },
+      {
+        id: 'fuji-5',
+        order: 5,
+        shortTitle: '松富士 MATSUFUJI',
+        fullTitle: '富士山/富士五湖観光に便利・静かで快適な滞在が叶う一棟貸し宿',
+        area: '富士河口湖町',
+        areaEn: 'Fujikawaguchiko',
+        host: 'Fuji Tabi',
+        priceTwd: 7139,
+        origPriceTwd: null,
+        taxNote: '',
+        rating: 4.86,
+        reviews: 22,
+        badges: ['超讚房東', '可免費取消', '最平價'],
+        capacity: '8 人',
+        roomsSummary: '3 房 · 8 床 · 2 衛',
+        sizeNote: '靜謐包棟住宅（僅淋浴間、無浴缸）',
+        bedDetails: [
+          '臥室 1：2 張小型雙人床',
+          '臥室 2：3 張日式／地板床墊',
+          '臥室 3：3 張日式／地板床墊'
+        ],
+        parking: '免費停車（僅限 1 台，空間較小無車擋）',
+        kitchenBath: '完整廚房 · 洗衣機＋烘衣機 · 僅淋浴無浴缸',
+        highlights: [
+          '7 間中價格最親民（NT$ 7,139，每人約 $1,428）',
+          '3 間獨立臥室，環境安靜且近河口湖站',
+          '備有洗衣機與烘衣機、完整廚房與自助入住'
+        ],
+        caveats: [
+          '僅有淋浴間、沒有浴缸',
+          '停車僅限 1 台且空間較小無車擋（8 人座 MPV 需留意尺寸）',
+          '入住前 7 天須透過專用網站完成全員身分登記；不提供油與調味料'
+        ],
+        url: 'https://www.airbnb.com.tw/rooms/1573045556635769442?adults=5&check_in=2027-02-07&check_out=2027-02-08',
+        image: 'https://a0.muscache.com/im/pictures/hosting/Hosting-1573045556635769442/original/fc643819-ac7b-4777-9770-2fbd0376804a.png'
+      },
+      {
+        id: 'fuji-6',
+        order: 6,
+        shortTitle: 'Rooftop Mt. Fuji（屋頂富士山＋河口湖）',
+        fullTitle: '全面禁煙！屋上で富士山と河口湖を満喫！',
+        area: '富士河口湖町',
+        areaEn: 'Fujikawaguchiko',
+        host: 'Llc 1889',
+        priceTwd: 7649,
+        origPriceTwd: 8786,
+        taxNote: '',
+        rating: 4.9,
+        reviews: 299,
+        badges: ['旅客精選', '超讚房東'],
+        capacity: '6 人',
+        roomsSummary: '2 房 · 5 床 · 2 衛',
+        sizeNote: '河口湖包棟住宅',
+        bedDetails: [
+          '臥室 1：1 張標準雙人床＋1 張傳統單人床',
+          '臥室 2：3 張日式床墊'
+        ],
+        parking: '免費停車',
+        kitchenBath: '無廚房 · 65 吋電視（Netflix/Disney+）· 洗烘衣機',
+        highlights: [
+          '4.90 高分（299 則評價），口碑極佳',
+          '私人屋頂露台可同時欣賞富士山與河口湖景觀',
+          '65 吋大電視（Disney+、Netflix、Prime Video、Fire TV）',
+          '附免費停車、洗衣機與烘衣機、專屬工作空間'
+        ],
+        caveats: [
+          '未提供廚房（適合外食或買便利商店）',
+          '全區域（含屋頂與停車場）嚴格禁菸',
+          '未提供一氧化碳警報器、裝有室外監視器'
+        ],
+        url: 'https://www.airbnb.com.tw/rooms/1101278625071432406?adults=5&check_in=2027-02-07&check_out=2027-02-08',
+        image: 'https://a0.muscache.com/im/pictures/hosting/Hosting-1101278625071432406/original/3b903ee2-1b56-4502-8b5f-c88af6b89ff1.jpeg'
+      },
+      {
+        id: 'fuji-7',
+        order: 7,
+        shortTitle: 'Fuji view lawson C（屋頂富士山＋羅森 1 分）',
+        fullTitle: 'Fuji view lawson C 新築，楼頂豪华觀景台看大富士山，星空',
+        area: '富士河口湖町',
+        areaEn: 'Fujikawaguchiko',
+        host: 'Fujisakura',
+        priceTwd: 8662,
+        origPriceTwd: 11044,
+        taxNote: '',
+        rating: 4.97,
+        reviews: 31,
+        badges: ['旅客精選', '排名前 5%', '超讚房東'],
+        capacity: '9 人',
+        roomsSummary: '3 房 · 7 床 · 2 衛',
+        sizeNote: '新築抗震獨棟（附 3F 豪華屋頂觀景露台）',
+        bedDetails: [
+          '臥室 1：1 張標準雙人床＋1 張傳統單人床',
+          '臥室 2：1 張標準雙人床＋1 張傳統單人床',
+          '臥室 3：3 張日式床墊',
+          '客廳：1 張沙發'
+        ],
+        parking: '建築物內免費停車（每棟專屬車位）',
+        kitchenBath: '完整廚房 · 私人按摩浴池 · 浴缸 · 洗衣機',
+        highlights: [
+          '4.97 超高分（排名前 5%），步行約 1 分鐘即達河口湖羅森（Lawson）拍照點',
+          '3 樓豪華屋頂觀景露台（人造草坪、遮陽傘、座椅）可看大富士山與星空',
+          '新築 3 間獨立臥室、附私人按摩浴池、完整廚房與 52 吋高畫質電視',
+          '建築物內免費專屬停車位、智慧鎖自助入住、可寄放行李'
+        ],
+        caveats: [
+          '取消政策較嚴格：僅預訂後 24 小時內可免費取消，逾期不可退款',
+          '未提供生活必需品、未提供一氧化碳警報器、裝有室外／入口監視器'
+        ],
+        url: 'https://www.airbnb.com.tw/rooms/1630817151826133771?adults=5&children=0&infants=0&pets=0&check_in=2027-02-07&check_out=2027-02-08',
+        image: 'https://a0.muscache.com/im/pictures/hosting/Hosting-1630817151826133771/original/f8d97dd3-39b5-4d7f-9339-b6e34fd08cc3.jpeg'
+      }
+    ];
+
+    const state = {
+      activeTab: 'vote',
+      areaFilter: 'all',
+      sortBy: 'default',
+      votes: [],
+      draftChoices: [],
+      editingVoteId: null,
+      chartInstance: null,
+      confirmCallback: null
+    };
+
+    // --- Persistence & Encoding Helpers ---
+    function loadVotesFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return sanitizeVotes(parsed);
+        }
+      } catch (e) {
+        // ignore storage errors in restricted environments
+      }
+      return [];
+    }
+
+    function saveVotesToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.votes));
+      } catch (e) {
+        // ignore storage errors
+      }
+    }
+
+    async function fetchCloudVotes(silent = false) {
+      if (!CLOUD_API_URL) return;
+      const label = document.getElementById('cloudStatusLabel');
+      if (label) label.textContent = '同步中...';
+      try {
+        const res = await fetch(CLOUD_API_URL, { method: 'GET', cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const arr = Array.isArray(data) ? data : (Array.isArray(data.votes) ? data.votes : []);
+        state.votes = sanitizeVotes(arr);
+        saveVotesToStorage();
+        renderAll();
+        if (label) label.textContent = '雲端已同步';
+        if (!silent) showToast('已從雲端更新最新票數！', 'info');
+      } catch (e) {
+        if (label) label.textContent = '雲端連線失敗';
+        if (!silent) showToast('雲端同步失敗，目前顯示本機快取資料', 'warning');
+      }
+    }
+
+    async function pushCloudAction(payload) {
+      if (!CLOUD_API_URL) return;
+      const label = document.getElementById('cloudStatusLabel');
+      if (label) label.textContent = '上傳中...';
+      try {
+        const res = await fetch(CLOUD_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (Array.isArray(data.votes)) {
+          state.votes = sanitizeVotes(data.votes);
+          saveVotesToStorage();
+          renderAll();
+        }
+        if (label) label.textContent = '雲端已同步';
+      } catch (e) {
+        if (label) label.textContent = '上傳失敗(已存本機)';
+        showToast('票數已存本機，但雲端同步失敗，請稍後重試', 'warning');
+      }
+    }
+
+    function sanitizeVotes(arr) {
+      const validIds = new Set(LISTINGS.map(l => l.id));
+      const clean = [];
+      for (const item of arr) {
+        if (!item || typeof item.voterName !== 'string' || !item.voterName.trim()) continue;
+        const choices = Array.isArray(item.choices)
+          ? [...new Set(item.choices.filter(id => validIds.has(id)))].slice(0, MAX_VOTES_PER_PERSON)
+          : [];
+        if (choices.length === 0) continue;
+        clean.push({
+          id: String(item.id || ('v_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7))),
+          voterName: item.voterName.trim().slice(0, 24),
+          choices,
+          comment: typeof item.comment === 'string' ? item.comment.trim().slice(0, 80) : '',
+          updatedAt: item.updatedAt || new Date().toISOString()
+        });
+      }
+      return clean;
+    }
+
+    function encodeVotes(votes) {
+      const compact = votes.map(v => [v.voterName, v.choices, v.comment || '', v.updatedAt || '']);
+      const json = JSON.stringify(compact);
+      const bytes = new TextEncoder().encode(json);
+      let bin = '';
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodeVotes(input) {
+      let token = String(input || '').trim();
+      const hashIdx = token.indexOf('#votes=');
+      if (hashIdx !== -1) token = token.slice(hashIdx + 7);
+      if (token.startsWith('votes=')) token = token.slice(6);
+      // Try raw JSON first
+      if (token.startsWith('[') || token.startsWith('{')) {
+        const parsed = JSON.parse(token);
+        return sanitizeVotes(Array.isArray(parsed) ? parsed : [parsed]);
+      }
+      // Base64URL decode
+      const b64 = token.replace(/-/g, '+').replace(/_/g, '/');
+      const pad = b64.length % 4 ? '='.repeat(4 - (b64.length % 4)) : '';
+      const bin = atob(b64 + pad);
+      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+      const json = new TextDecoder().decode(bytes);
+      const parsed = JSON.parse(json);
+      if (!Array.isArray(parsed)) return [];
+      const expanded = parsed.map((row, idx) => {
+        if (Array.isArray(row)) {
+          return {
+            id: 'imp_' + Date.now() + '_' + idx,
+            voterName: row[0],
+            choices: row[1],
+            comment: row[2] || '',
+            updatedAt: row[3] || new Date().toISOString()
+          };
+        }
+        return row;
+      });
+      return sanitizeVotes(expanded);
+    }
+
+    function mergeVoteRecords(incoming) {
+      let added = 0;
+      let updated = 0;
+      for (const rec of incoming) {
+        const key = rec.voterName.toLowerCase();
+        const existingIdx = state.votes.findIndex(v => v.voterName.toLowerCase() === key);
+        if (existingIdx === -1) {
+          state.votes.push(rec);
+          added++;
+        } else {
+          state.votes[existingIdx] = { ...state.votes[existingIdx], ...rec, id: state.votes[existingIdx].id };
+          updated++;
+        }
+      }
+      saveVotesToStorage();
+      return { added, updated };
+    }
+
+    function loadVotesFromUrlHash() {
+      try {
+        if (window.location.hash && window.location.hash.includes('votes=')) {
+          const decoded = decodeVotes(window.location.hash);
+          if (decoded.length > 0) {
+            const { added, updated } = mergeVoteRecords(decoded);
+            if (added > 0 || updated > 0) {
+              showToast(`已自動匯入連結中的投票資料（新增 ${added} 筆、更新 ${updated} 筆）`, 'info');
+            }
+          }
+        }
+      } catch (e) {
+        // ignore invalid hash
+      }
+    }
+
+    // --- Calculations ---
+    function getVoteStats() {
+      const counts = {};
+      const votersByListing = {};
+      LISTINGS.forEach(l => {
+        counts[l.id] = 0;
+        votersByListing[l.id] = [];
+      });
+      state.votes.forEach(v => {
+        v.choices.forEach(id => {
+          if (counts[id] !== undefined) {
+            counts[id]++;
+            votersByListing[id].push(v.voterName);
+          }
+        });
+      });
+      const totalVotesCast = Object.values(counts).reduce((a, b) => a + b, 0);
+      const maxVotes = Math.max(0, ...Object.values(counts));
+      return { counts, votersByListing, totalVotesCast, maxVotes };
+    }
+
+    function formatTwd(num) {
+      return 'NT$ ' + Number(num).toLocaleString('zh-TW');
+    }
+
+    function perPersonPrice(priceTwd) {
+      return Math.round(priceTwd / GROUP_SIZE);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // --- UI Feedback ---
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const styles = {
+        success: 'bg-emerald-600 text-white',
+        warning: 'bg-amber-500 text-slate-950',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-900 text-white'
+      };
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 animate-slide-up ${styles[type] || styles.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3000);
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(successMsg, 'success');
+        }).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg, 'success');
+      } catch (e) {
+        showToast('無法自動複製，請手動選取複製', 'warning');
+      }
+      ta.remove();
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirmModalTitle').textContent = title;
+      document.getElementById('confirmModalMessage').textContent = message;
+      state.confirmCallback = onConfirm;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.add('hidden');
+      state.confirmCallback = null;
+    }
+
+    // --- Rendering ---
+    function renderAll() {
+      renderTabs();
+      renderAreaButtons();
+      renderListingsGrid();
+      renderBallotBar();
+      renderCompareTable();
+      renderResultsTab();
+      document.getElementById('navVoteCount').textContent = `${state.votes.length} 人`;
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function renderTabs() {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === state.activeTab;
+        btn.classList.toggle('bg-white', isActive);
+        btn.classList.toggle('text-slate-900', isActive);
+        btn.classList.toggle('shadow-sm', isActive);
+        btn.classList.toggle('text-sky-100', !isActive);
+        btn.classList.toggle('hover:bg-white/10', !isActive);
+      });
+      ['vote', 'compare', 'results'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== state.activeTab);
+      });
+      document.getElementById('ballotBar').classList.toggle('hidden', state.activeTab !== 'vote');
+    }
+
+    function renderAreaButtons() {
+      document.querySelectorAll('.area-btn').forEach(btn => {
+        const active = btn.dataset.area === state.areaFilter;
+        btn.className = active
+          ? 'area-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold border border-blue-600 bg-blue-600 text-white transition shadow-xs'
+          : 'area-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition';
+      });
+    }
+
+    function getFilteredSortedListings() {
+      const { counts } = getVoteStats();
+      let list = LISTINGS.filter(l => state.areaFilter === 'all' || l.area === state.areaFilter);
+      if (state.sortBy === 'votes') {
+        list.sort((a, b) => (counts[b.id] - counts[a.id]) || (b.rating - a.rating));
+      } else if (state.sortBy === 'price_asc') {
+        list.sort((a, b) => a.priceTwd - b.priceTwd);
+      } else if (state.sortBy === 'rating_desc') {
+        list.sort((a, b) => (b.rating - a.rating) || (b.reviews - a.reviews));
+      } else {
+        list.sort((a, b) => a.order - b.order);
+      }
+      return list;
+    }
+
+    function renderListingsGrid() {
+      const grid = document.getElementById('listingsGrid');
+      const { counts, votersByListing } = getVoteStats();
+      const items = getFilteredSortedListings();
+
+      grid.innerHTML = items.map(item => {
+        const isSelected = state.draftChoices.includes(item.id);
+        const voteCount = counts[item.id] || 0;
+        const voters = votersByListing[item.id] || [];
+        const pp = perPersonPrice(item.priceTwd);
+
+        return `
+          <article class="bg-white rounded-2xl border ${isSelected ? 'border-blue-500 card-selected' : 'border-slate-200 hover:border-slate-300'} shadow-sm overflow-hidden flex flex-col transition-all duration-200">
+            <!-- Cover Image -->
+            <div class="relative aspect-[16/10] img-fallback-bg overflow-hidden group">
+              <img src="${escapeHtml(item.image)}"
+                   alt="${escapeHtml(item.shortTitle)}"
+                   referrerpolicy="no-referrer"
+                   loading="lazy"
+                   class="w-full h-full object-cover group-hover:scale-103 transition-transform duration-300"
+                   onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+              <div class="hidden absolute inset-0 flex flex-col items-center justify-center text-white/90 p-4 text-center">
+                <i data-lucide="mountain" class="w-10 h-10 mb-1 opacity-85"></i>
+                <span class="text-xs font-medium">${escapeHtml(item.shortTitle)}</span>
+              </div>
+
+              <!-- Top Badges -->
+              <div class="absolute top-3 left-3 flex flex-wrap gap-1.5 max-w-[75%]">
+                <span class="px-2.5 py-1 rounded-full bg-slate-900/75 backdrop-blur-sm text-white text-xs font-semibold">
+                  #${item.order} · ${escapeHtml(item.area)}
+                </span>
+                ${item.badges.slice(0, 1).map(b => `
+                  <span class="px-2.5 py-1 rounded-full bg-white/90 text-slate-900 text-xs font-semibold shadow-xs">${escapeHtml(b)}</span>
+                `).join('')}
+              </div>
+
+              <!-- Vote Count Pill -->
+              <div class="absolute top-3 right-3 px-2.5 py-1 rounded-full ${voteCount > 0 ? 'bg-amber-400 text-slate-950' : 'bg-white/90 text-slate-700'} text-xs font-bold shadow-sm flex items-center gap-1">
+                <i data-lucide="heart" class="w-3.5 h-3.5 ${voteCount > 0 ? 'fill-rose-600 text-rose-600' : ''}"></i>
+                <span>${voteCount} 票</span>
+              </div>
+
+              ${isSelected ? `
+                <div class="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-blue-600 text-white text-xs font-bold shadow-md flex items-center gap-1">
+                  <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                  <span>已選中</span>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Content -->
+            <div class="p-4 flex-1 flex flex-col">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="text-base font-bold text-slate-900 leading-snug">${escapeHtml(item.shortTitle)}</h3>
+                <div class="flex items-center gap-1 text-xs font-bold text-slate-800 shrink-0 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-lg">
+                  <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400 text-amber-500"></i>
+                  <span>${item.rating.toFixed(2).replace(/\.00$/, '.0')}</span>
+                  <span class="text-slate-500 font-normal">(${item.reviews})</span>
+                </div>
+              </div>
+
+              <!-- Price Row -->
+              <div class="mt-2.5 flex items-baseline flex-wrap gap-x-2 gap-y-0.5">
+                <span class="text-lg font-extrabold text-slate-900">${formatTwd(item.priceTwd)}</span>
+                ${item.origPriceTwd ? `<span class="text-xs text-slate-400 line-through">${formatTwd(item.origPriceTwd)}</span>` : ''}
+                <span class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md">
+                  約 ${formatTwd(pp)}／人
+                </span>
+              </div>
+              ${item.taxNote ? `<p class="text-[11px] text-amber-700 mt-1 font-medium">※ ${escapeHtml(item.taxNote)}</p>` : ''}
+
+              <!-- Specs -->
+              <div class="mt-3 flex flex-wrap gap-1.5 text-xs text-slate-600">
+                <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100">
+                  <i data-lucide="bed-double" class="w-3.5 h-3.5 text-slate-500"></i>
+                  ${escapeHtml(item.roomsSummary)}
+                </span>
+                <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100">
+                  <i data-lucide="car" class="w-3.5 h-3.5 text-slate-500"></i>
+                  ${escapeHtml(item.parking.split('（')[0])}
+                </span>
+              </div>
+
+              <!-- Top Highlight & Caveat -->
+              <div class="mt-3 space-y-1.5 text-xs flex-1">
+                <p class="text-slate-700 flex items-start gap-1.5">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5"></i>
+                  <span>${escapeHtml(item.highlights[0])}</span>
+                </p>
+                <p class="text-slate-600 flex items-start gap-1.5">
+                  <i data-lucide="alert-circle" class="w-3.5 h-3.5 text-amber-500 shrink-0 mt-0.5"></i>
+                  <span>${escapeHtml(item.caveats[0])}</span>
+                </p>
+              </div>
+
+              <!-- Current Voters -->
+              ${voters.length > 0 ? `
+                <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[11px] text-slate-400">已投：</span>
+                  ${voters.map(name => `<span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[11px] font-medium">${escapeHtml(name)}</span>`).join('')}
+                </div>
+              ` : ''}
+
+              <!-- Actions -->
+              <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2">
+                <button type="button" data-action="toggle-vote" data-id="${item.id}"
+                        class="flex-1 py-2.5 px-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-1.5 ${
+                          isSelected
+                            ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm'
+                            : 'bg-slate-900 hover:bg-slate-800 text-white'
+                        }">
+                  <i data-lucide="${isSelected ? 'check-circle-2' : 'plus-circle'}" class="w-4 h-4"></i>
+                  <span>${isSelected ? '已選擇（點擊取消）' : '投這間'}</span>
+                </button>
+                <button type="button" data-action="detail" data-id="${item.id}"
+                        class="py-2.5 px-3 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-medium transition" title="查看完整詳情">
+                  詳情
+                </button>
+                <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer"
+                   class="p-2.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 hover:text-rose-600 transition" title="開啟 Airbnb 頁面">
+                  <i data-lucide="external-link" class="w-4 h-4"></i>
+                </a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderBallotBar() {
+      const count = state.draftChoices.length;
+      document.getElementById('selectedCountBadge').textContent = `${count}/${MAX_VOTES_PER_PERSON}`;
+      const statusTitle = document.getElementById('ballotStatusTitle');
+      const pillsEl = document.getElementById('selectedPills');
+      const clearBtn = document.getElementById('clearSelectionBtn');
+      const submitBtn = document.getElementById('submitVoteBtn');
+      const submitLabel = document.getElementById('submitVoteBtnLabel');
+
+      if (count === 0) {
+        statusTitle.textContent = '尚未選擇房源（每人最多投 2 票）';
+        pillsEl.innerHTML = '<span class="text-xs text-slate-400">請點擊上方房源卡片的「投這間」</span>';
+        clearBtn.classList.add('hidden');
+        submitBtn.disabled = true;
+      } else {
+        statusTitle.textContent = count === MAX_VOTES_PER_PERSON
+          ? '已選滿 2 票！確認姓名後即可送出'
+          : `已選 ${count} 票（還可再選 ${MAX_VOTES_PER_PERSON - count} 間，或直接送出）`;
+        pillsEl.innerHTML = state.draftChoices.map(id => {
+          const item = LISTINGS.find(l => l.id === id);
+          return `
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 text-xs font-semibold">
+              <span>#${item.order} ${escapeHtml(item.shortTitle)}</span>
+              <button type="button" data-action="remove-draft" data-id="${id}" class="hover:text-blue-950 ml-0.5" aria-label="取消選取">×</button>
+            </span>
+          `;
+        }).join('');
+        clearBtn.classList.remove('hidden');
+        submitBtn.disabled = false;
+      }
+
+      submitLabel.textContent = state.editingVoteId ? '更新我的投票' : '送出我的投票';
+      document.getElementById('editingBanner').classList.toggle('hidden', !state.editingVoteId);
+    }
+
+    function renderCompareTable() {
+      const tbody = document.getElementById('compareTableBody');
+      const { counts } = getVoteStats();
+      tbody.innerHTML = LISTINGS.map(item => {
+        const pp = perPersonPrice(item.priceTwd);
+        const vCount = counts[item.id] || 0;
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3.5 px-4">
+              <button type="button" data-action="detail" data-id="${item.id}" class="text-left font-bold text-blue-700 hover:underline">
+                #${item.order} ${escapeHtml(item.shortTitle)}
+              </button>
+              <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(item.sizeNote)}</div>
+            </td>
+            <td class="py-3.5 px-3 text-slate-700 whitespace-nowrap">${escapeHtml(item.area)}</td>
+            <td class="py-3.5 px-3 text-right whitespace-nowrap">
+              <div class="font-bold text-slate-900">${formatTwd(item.priceTwd)}</div>
+              ${item.origPriceTwd ? `<div class="text-xs text-slate-400 line-through">${formatTwd(item.origPriceTwd)}</div>` : ''}
+              ${item.taxNote ? `<div class="text-[11px] text-amber-700">${escapeHtml(item.taxNote)}</div>` : ''}
+            </td>
+            <td class="py-3.5 px-3 text-right font-semibold text-blue-700 whitespace-nowrap">約 ${formatTwd(pp)}</td>
+            <td class="py-3.5 px-3 text-center whitespace-nowrap">
+              <span class="font-bold text-slate-900">★ ${item.rating.toFixed(2).replace(/\.00$/, '.0')}</span>
+              <div class="text-xs text-slate-500">${item.reviews} 則</div>
+            </td>
+            <td class="py-3.5 px-3 text-slate-700 whitespace-nowrap">
+              <div>${escapeHtml(item.roomsSummary)}</div>
+              <div class="text-xs text-slate-500">可住 ${escapeHtml(item.capacity)}</div>
+            </td>
+            <td class="py-3.5 px-3 text-xs text-slate-700 max-w-[160px]">${escapeHtml(item.parking)}</td>
+            <td class="py-3.5 px-3 text-xs max-w-[260px]">
+              <div class="text-emerald-700 font-medium">✓ ${escapeHtml(item.highlights[0])}</div>
+              <div class="text-amber-700 mt-1">! ${escapeHtml(item.caveats[0])}</div>
+            </td>
+            <td class="py-3.5 px-3 text-center">
+              <span class="inline-flex items-center justify-center min-w-[2.5rem] px-2.5 py-1 rounded-full text-xs font-bold ${vCount > 0 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-500'}">
+                ${vCount} 票
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderResultsTab() {
+      const { counts, votersByListing, totalVotesCast, maxVotes } = getVoteStats();
+      const leaders = maxVotes > 0 ? LISTINGS.filter(l => counts[l.id] === maxVotes) : [];
+      const leaderText = leaders.length === 0
+        ? '尚無票數'
+        : leaders.length === 1
+          ? leaders[0].shortTitle
+          : `${leaders[0].shortTitle} 等 ${leaders.length} 間並列`;
+
+      // KPI Row
+      document.getElementById('kpiRow').innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <div class="text-xs font-medium text-slate-500">已投票同伴</div>
+          <div class="text-2xl font-extrabold text-slate-900 mt-1">${state.votes.length} <span class="text-sm font-medium text-slate-400">/ 5 人</span></div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <div class="text-xs font-medium text-slate-500">累積總票數</div>
+          <div class="text-2xl font-extrabold text-blue-600 mt-1">${totalVotesCast} <span class="text-sm font-medium text-slate-400">票</span></div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <div class="text-xs font-medium text-slate-500">目前領先房源</div>
+          <div class="text-sm sm:text-base font-bold text-slate-900 mt-1.5 truncate" title="${escapeHtml(leaderText)}">${escapeHtml(leaderText)}</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <div class="text-xs font-medium text-slate-500">每人預算區間 (÷5)</div>
+          <div class="text-base sm:text-lg font-extrabold text-emerald-700 mt-1">NT$ 1,428 – 1,842</div>
+        </div>
+      `;
+
+      // Voter History List
+      const historyEl = document.getElementById('voterHistoryList');
+      if (state.votes.length === 0) {
+        historyEl.innerHTML = `
+          <div class="text-center py-10 text-slate-400 text-sm">
+            <p>目前還沒有人投票。</p>
+            <p class="text-xs mt-1">回到「房源投票」分頁投下你的兩票吧！</p>
+          </div>
+        `;
+      } else {
+        historyEl.innerHTML = state.votes.map(v => {
+          const pickedNames = v.choices.map(id => {
+            const l = LISTINGS.find(x => x.id === id);
+            return l ? `#${l.order} ${l.shortTitle}` : id;
+          });
+          return `
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-sm text-slate-900">${escapeHtml(v.voterName)}</span>
+                <div class="flex items-center gap-2 text-xs">
+                  <button type="button" data-action="edit-voter" data-vote-id="${v.id}" class="text-blue-600 hover:underline font-medium">修改</button>
+                  <button type="button" data-action="delete-voter" data-vote-id="${v.id}" class="text-rose-600 hover:underline font-medium">刪除</button>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-1 mt-1.5">
+                ${pickedNames.map(n => `<span class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-xs text-slate-700 font-medium">${escapeHtml(n)}</span>`).join('')}
+              </div>
+              ${v.comment ? `<p class="text-xs text-slate-500 mt-1.5 italic">「${escapeHtml(v.comment)}」</p>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Leaderboard List
+      const sorted = [...LISTINGS].sort((a, b) => (counts[b.id] - counts[a.id]) || (b.rating - a.rating));
+      const medals = ['🥇', '🥈', '🥉'];
+      document.getElementById('leaderboardList').innerHTML = sorted.map((item, idx) => {
+        const c = counts[item.id] || 0;
+        const pct = totalVotesCast > 0 ? Math.round((c / totalVotesCast) * 100) : 0;
+        const voters = votersByListing[item.id] || [];
+        const rankLabel = c > 0 && idx < 3 ? medals[idx] : `#${idx + 1}`;
+        return `
+          <div class="p-3.5 rounded-xl border ${c > 0 && c === maxVotes ? 'border-amber-300 bg-amber-50/40' : 'border-slate-200 bg-white'}">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="text-lg font-bold w-7 text-center shrink-0">${rankLabel}</span>
+                <div class="min-w-0">
+                  <button type="button" data-action="detail" data-id="${item.id}" class="font-bold text-slate-900 hover:text-blue-700 text-sm sm:text-base truncate block text-left">
+                    ${escapeHtml(item.shortTitle)}
+                  </button>
+                  <div class="text-xs text-slate-500">${escapeHtml(item.area)} · ${formatTwd(item.priceTwd)}（約 ${formatTwd(perPersonPrice(item.priceTwd))}/人）· ★ ${item.rating}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0 pl-9 sm:pl-0">
+                <span class="text-sm font-extrabold text-blue-700">${c} 票</span>
+                <span class="text-xs text-slate-400">(${pct}%)</span>
+              </div>
+            </div>
+            <div class="mt-2.5 h-2 rounded-full bg-slate-100 overflow-hidden">
+              <div class="h-full rounded-full ${c > 0 && c === maxVotes ? 'bg-amber-400' : 'bg-blue-500'} transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+            ${voters.length > 0 ? `
+              <div class="mt-2 flex items-center gap-1.5 flex-wrap">
+                <span class="text-[11px] text-slate-400">支持者：</span>
+                ${voters.map(name => `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-medium">${escapeHtml(name)}</span>`).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      if (state.activeTab === 'results') {
+        renderChart(sorted, counts);
+      }
+    }
+
+    function renderChart(sortedListings, counts) {
+      const canvas = document.getElementById('resultsChart');
+      if (!canvas || typeof Chart === 'undefined') return;
+      const labels = sortedListings.map(l => `#${l.order} ${l.shortTitle.slice(0, 14)}${l.shortTitle.length > 14 ? '…' : ''}`);
+      const data = sortedListings.map(l => counts[l.id] || 0);
+      const maxVal = Math.max(2, ...data);
+
+      if (state.chartInstance) {
+        state.chartInstance.destroy();
+      }
+      state.chartInstance = new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: '得票數',
+            data,
+            backgroundColor: data.map((v, i) => (v > 0 && i === 0) ? '#f59e0b' : '#2563eb'),
+            borderRadius: 8,
+            barThickness: 24
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: ctx => ` ${ctx.parsed.x} 票`
+              }
+            }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              suggestedMax: maxVal,
+              ticks: { stepSize: 1, precision: 0 },
+              grid: { color: '#f1f5f9' }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { font: { size: 12 } }
+            }
+          }
+        }
+      });
+    }
+
+    function openDetailModal(listingId) {
+      const item = LISTINGS.find(l => l.id === listingId);
+      if (!item) return;
+      const isSelected = state.draftChoices.includes(item.id);
+      const { counts, votersByListing } = getVoteStats();
+      const voters = votersByListing[item.id] || [];
+
+      document.getElementById('detailModalContent').innerHTML = `
+        <div class="relative aspect-[16/9] img-fallback-bg overflow-hidden">
+          <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.shortTitle)}" referrerpolicy="no-referrer"
+               class="w-full h-full object-cover" onerror="this.style.display='none';" />
+          <button type="button" id="closeDetailModalBtn"
+                  class="absolute top-3 right-3 w-9 h-9 rounded-full bg-slate-900/75 hover:bg-slate-900 text-white flex items-center justify-center transition" aria-label="關閉">
+            ✕
+          </button>
+          <div class="absolute bottom-3 left-3 flex flex-wrap gap-1.5">
+            <span class="px-2.5 py-1 rounded-full bg-slate-900/80 text-white text-xs font-semibold">#${item.order} · ${escapeHtml(item.area)} (${escapeHtml(item.areaEn)})</span>
+            <span class="px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-bold">目前 ${counts[item.id] || 0} 票</span>
+          </div>
+        </div>
+        <div class="p-5 sm:p-6 space-y-4">
+          <div>
+            <div class="flex flex-wrap gap-1.5 mb-2">
+              ${item.badges.map(b => `<span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 text-xs font-semibold">${escapeHtml(b)}</span>`).join('')}
+            </div>
+            <h3 class="text-lg sm:text-xl font-bold text-slate-900">${escapeHtml(item.fullTitle)}</h3>
+            <p class="text-xs text-slate-500 mt-1">房東：${escapeHtml(item.host)} · ★ ${item.rating}（${item.reviews} 則評價）· ${escapeHtml(item.sizeNote)}</p>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+            <div>
+              <div class="text-xs text-slate-500">每晚總價 (5人)</div>
+              <div class="text-base font-extrabold text-slate-900">${formatTwd(item.priceTwd)}</div>
+              ${item.origPriceTwd ? `<div class="text-xs text-slate-400 line-through">${formatTwd(item.origPriceTwd)}</div>` : ''}
+            </div>
+            <div>
+              <div class="text-xs text-slate-500">每人均攤 (÷5)</div>
+              <div class="text-base font-extrabold text-blue-700">約 ${formatTwd(perPersonPrice(item.priceTwd))}</div>
+              ${item.taxNote ? `<div class="text-[11px] text-amber-700">${escapeHtml(item.taxNote)}</div>` : ''}
+            </div>
+            <div class="col-span-2 sm:col-span-1">
+              <div class="text-xs text-slate-500">房型與停車</div>
+              <div class="text-sm font-bold text-slate-800">${escapeHtml(item.roomsSummary)}</div>
+              <div class="text-xs text-slate-600">${escapeHtml(item.parking)}</div>
+            </div>
+          </div>
+
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">床位與臥室配置</h4>
+            <ul class="space-y-1 text-sm text-slate-700 list-disc pl-5">
+              ${item.bedDetails.map(d => `<li>${escapeHtml(d)}</li>`).join('')}
+            </ul>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5">
+              <h4 class="text-xs font-bold text-emerald-800 mb-1.5">亮點特色</h4>
+              <ul class="space-y-1 text-xs text-emerald-950 list-disc pl-4">
+                ${item.highlights.map(h => `<li>${escapeHtml(h)}</li>`).join('')}
+              </ul>
+            </div>
+            <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3.5">
+              <h4 class="text-xs font-bold text-amber-800 mb-1.5">行前注意事項</h4>
+              <ul class="space-y-1 text-xs text-amber-950 list-disc pl-4">
+                ${item.caveats.map(c => `<li>${escapeHtml(c)}</li>`).join('')}
+              </ul>
+            </div>
+          </div>
+
+          ${voters.length > 0 ? `
+            <div class="flex items-center gap-1.5 flex-wrap pt-1">
+              <span class="text-xs font-semibold text-slate-500">已投給這間的同伴：</span>
+              ${voters.map(n => `<span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 text-xs font-semibold">${escapeHtml(n)}</span>`).join('')}
+            </div>
+          ` : ''}
+
+          <div class="flex flex-col sm:flex-row gap-2.5 pt-2 border-t border-slate-200">
+            <button type="button" data-action="modal-toggle-vote" data-id="${item.id}"
+                    class="flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold transition ${
+                      isSelected ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'bg-slate-900 hover:bg-slate-800 text-white'
+                    }">
+              ${isSelected ? '✓ 已選中（點擊取消選擇）' : '選擇這間加入我的投票'}
+            </button>
+            <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-semibold">
+              <span>前往 Airbnb 查看</span>
+            </a>
+          </div>
+        </div>
+      `;
+      document.getElementById('detailModal').classList.remove('hidden');
+      document.getElementById('closeDetailModalBtn').addEventListener('click', closeDetailModal);
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detailModal').classList.add('hidden');
+    }
+
+    // --- Actions ---
+    function toggleDraftChoice(listingId) {
+      const idx = state.draftChoices.indexOf(listingId);
+      if (idx !== -1) {
+        state.draftChoices.splice(idx, 1);
+      } else {
+        if (state.draftChoices.length >= MAX_VOTES_PER_PERSON) {
+          showToast('一人最多投 2 票！請先取消其中一間再改選。', 'warning');
+          return;
+        }
+        state.draftChoices.push(listingId);
+      }
+      renderListingsGrid();
+      renderBallotBar();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function submitVote() {
+      const nameInput = document.getElementById('voterNameInput');
+      const commentInput = document.getElementById('voterCommentInput');
+      const voterName = nameInput.value.trim();
+      const comment = commentInput.value.trim();
+
+      if (!voterName) {
+        showToast('請先輸入你的名字再送出投票！', 'warning');
+        nameInput.focus();
+        return;
+      }
+      if (state.draftChoices.length === 0) {
+        showToast('請至少選擇 1 間房源（最多 2 間）！', 'warning');
+        return;
+      }
+
+      const now = new Date().toISOString();
+      let isUpdate = false;
+
+      if (state.editingVoteId) {
+        const idx = state.votes.findIndex(v => v.id === state.editingVoteId);
+        if (idx !== -1) {
+          state.votes[idx] = {
+            ...state.votes[idx],
+            voterName,
+            choices: [...state.draftChoices],
+            comment,
+            updatedAt: now
+          };
+          isUpdate = true;
+        }
+        state.editingVoteId = null;
+      } else {
+        const sameNameIdx = state.votes.findIndex(v => v.voterName.toLowerCase() === voterName.toLowerCase());
+        if (sameNameIdx !== -1) {
+          state.votes[sameNameIdx] = {
+            ...state.votes[sameNameIdx],
+            voterName,
+            choices: [...state.draftChoices],
+            comment,
+            updatedAt: now
+          };
+          isUpdate = true;
+        } else {
+          state.votes.push({
+            id: 'v_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            voterName,
+            choices: [...state.draftChoices],
+            comment,
+            updatedAt: now
+          });
+        }
+      }
+
+      saveVotesToStorage();
+      const submittedRec = state.votes.find(v => v.voterName.toLowerCase() === voterName.toLowerCase());
+      if (CLOUD_API_URL && submittedRec) {
+        pushCloudAction({ action: 'upsert', vote: submittedRec });
+      }
+      state.draftChoices = [];
+      nameInput.value = '';
+      commentInput.value = '';
+
+      if (typeof confetti === 'function') {
+        confetti({ particleCount: 55, spread: 60, origin: { y: 0.78 } });
+      }
+      showToast(isUpdate ? `已更新 ${voterName} 的投票！` : `感謝 ${voterName}！你的投票已記錄`, 'success');
+      state.activeTab = 'results';
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startEditVoter(voteId) {
+      const rec = state.votes.find(v => v.id === voteId);
+      if (!rec) return;
+      state.editingVoteId = rec.id;
+      state.draftChoices = [...rec.choices];
+      document.getElementById('voterNameInput').value = rec.voterName;
+      document.getElementById('voterCommentInput').value = rec.comment || '';
+      state.activeTab = 'vote';
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast(`已載入 ${rec.voterName} 的選票，修改後點「更新我的投票」`, 'info');
+    }
+
+    function buildLineSummary() {
+      const { counts, votersByListing, totalVotesCast } = getVoteStats();
+      const sorted = [...LISTINGS].sort((a, b) => (counts[b.id] - counts[a.id]) || (b.rating - a.rating));
+      const lines = [
+        '🗻 富士山 2027/2/7 住宿投票戰況（一人兩票）',
+        `目前共 ${state.votes.length} 人投票（累計 ${totalVotesCast} 票）：`,
+        ''
+      ];
+      sorted.forEach((l, i) => {
+        const c = counts[l.id] || 0;
+        const who = votersByListing[l.id].length ? `（${votersByListing[l.id].join('、')}）` : '';
+        lines.push(`${i + 1}. ${l.shortTitle} — ${c} 票 ${who}`);
+        lines.push(`   ${l.area}｜${formatTwd(l.priceTwd)}（約 ${formatTwd(perPersonPrice(l.priceTwd))}/人）｜★${l.rating}`);
+      });
+      if (state.votes.length > 0) {
+        lines.push('');
+        lines.push('📋 同步碼（貼回投票頁即可合併）：');
+        lines.push(encodeVotes(state.votes));
+      }
+      return lines.join('\n');
+    }
+
+    // --- Event Listeners ---
+    document.addEventListener('DOMContentLoaded', () => {
+      state.votes = loadVotesFromStorage();
+      loadVotesFromUrlHash();
+      renderAll();
+
+      if (CLOUD_API_URL) {
+        const cloudBtn = document.getElementById('cloudRefreshBtn');
+        cloudBtn.classList.remove('hidden');
+        cloudBtn.addEventListener('click', () => fetchCloudVotes(false));
+        fetchCloudVotes(true);
+        setInterval(() => fetchCloudVotes(true), 20000);
+      }
+
+      // Tab buttons
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          renderAll();
+        });
+      });
+
+      // Header share shortcut
+      document.getElementById('headerShareBtn').addEventListener('click', () => {
+        state.activeTab = 'results';
+        renderAll();
+        document.getElementById('copyShareUrlBtn').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      // Area filters
+      document.querySelectorAll('.area-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.areaFilter = btn.dataset.area;
+          renderAreaButtons();
+          renderListingsGrid();
+          if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+        });
+      });
+
+      // Sort select
+      document.getElementById('sortSelect').addEventListener('change', e => {
+        state.sortBy = e.target.value;
+        renderListingsGrid();
+        if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+      });
+
+      // Delegated clicks for cards, pills, modals, table, voter history
+      document.body.addEventListener('click', e => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+
+        if (action === 'toggle-vote') {
+          toggleDraftChoice(id);
+        } else if (action === 'remove-draft') {
+          toggleDraftChoice(id);
+        } else if (action === 'detail') {
+          openDetailModal(id);
+        } else if (action === 'modal-toggle-vote') {
+          toggleDraftChoice(id);
+          openDetailModal(id);
+        } else if (action === 'edit-voter') {
+          startEditVoter(btn.dataset.voteId);
+        } else if (action === 'delete-voter') {
+          const rec = state.votes.find(v => v.id === btn.dataset.voteId);
+          if (!rec) return;
+          openConfirmModal(
+            '刪除投票紀錄',
+            `確定要刪除「${rec.voterName}」的投票紀錄嗎？`,
+            () => {
+              state.votes = state.votes.filter(v => v.id !== rec.id);
+              saveVotesToStorage();
+              if (CLOUD_API_URL) {
+                pushCloudAction({ action: 'delete', voterName: rec.voterName });
+              }
+              renderAll();
+              showToast(`已刪除 ${rec.voterName} 的投票`, 'info');
+            }
+          );
+        }
+      });
+
+      // Ballot bar buttons
+      document.getElementById('clearSelectionBtn').addEventListener('click', () => {
+        state.draftChoices = [];
+        renderListingsGrid();
+        renderBallotBar();
+        if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+      });
+
+      document.getElementById('cancelEditBtn').addEventListener('click', () => {
+        state.editingVoteId = null;
+        state.draftChoices = [];
+        document.getElementById('voterNameInput').value = '';
+        document.getElementById('voterCommentInput').value = '';
+        renderAll();
+      });
+
+      document.getElementById('submitVoteBtn').addEventListener('click', submitVote);
+
+      // Clear all votes
+      document.getElementById('clearAllVotesBtn').addEventListener('click', () => {
+        if (state.votes.length === 0) {
+          showToast('目前已經沒有任何投票紀錄了', 'info');
+          return;
+        }
+        openConfirmModal(
+          '清空全部投票',
+          `確定要清除目前所有 ${state.votes.length} 位同伴的投票紀錄嗎？此動作無法復原。`,
+          () => {
+            state.votes = [];
+            saveVotesToStorage();
+            if (CLOUD_API_URL) {
+              pushCloudAction({ action: 'clear' });
+            }
+            renderAll();
+            showToast('已清空所有投票紀錄', 'info');
+          }
+        );
+      });
+
+      // Sync & Export buttons
+      document.getElementById('copyShareUrlBtn').addEventListener('click', () => {
+        const base = window.location.href.split('#')[0];
+        const url = state.votes.length > 0 ? `${base}#votes=${encodeVotes(state.votes)}` : base;
+        copyTextToClipboard(url, '已複製含目前票數的分享連結！');
+      });
+
+      document.getElementById('copyVoteCodeBtn').addEventListener('click', () => {
+        if (state.votes.length === 0) {
+          showToast('目前尚無票數可匯出，請先投票', 'warning');
+          return;
+        }
+        copyTextToClipboard(encodeVotes(state.votes), '已複製投票同步碼！可貼到 LINE 群組讓主揪合併');
+      });
+
+      document.getElementById('copyLineSummaryBtn').addEventListener('click', () => {
+        copyTextToClipboard(buildLineSummary(), '已複製 LINE 戰況摘要！可直接貼上群組');
+      });
+
+      document.getElementById('mergeVotesBtn').addEventListener('click', () => {
+        const inputEl = document.getElementById('importCodeInput');
+        const val = inputEl.value.trim();
+        if (!val) {
+          showToast('請先貼上同伴傳來的同步碼或分享連結', 'warning');
+          return;
+        }
+        try {
+          const decoded = decodeVotes(val);
+          if (decoded.length === 0) {
+            showToast('找不到有效的投票資料，請確認貼上的同步碼完整', 'error');
+            return;
+          }
+          const { added, updated } = mergeVoteRecords(decoded);
+          inputEl.value = '';
+          renderAll();
+          showToast(`合併成功！新增 ${added} 位、更新 ${updated} 位同伴的投票`, 'success');
+        } catch (e) {
+          showToast('同步碼格式無法解析，請確認沒有漏字', 'error');
+        }
+      });
+
+      // Modal backdrop close & confirm modal
+      document.getElementById('detailModal').addEventListener('click', e => {
+        if (e.target.id === 'detailModal') closeDetailModal();
+      });
+      document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirmModal);
+      document.getElementById('confirmModal').addEventListener('click', e => {
+        if (e.target.id === 'confirmModal') closeConfirmModal();
+      });
+      document.getElementById('confirmOkBtn').addEventListener('click', () => {
+        const cb = state.confirmCallback;
+        closeConfirmModal();
+        if (typeof cb === 'function') cb();
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          closeDetailModal();
+          closeConfirmModal();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
