@@ -54,11 +54,11 @@
           </div>
           <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">東京市區住宿投票站</h1>
           <p class="text-indigo-100/90 text-sm sm:text-base mt-1.5 max-w-2xl">
-            已篩除不適合自駕與搭車的選項，精選 4 間東京包棟房源。請輸入姓名並選出你最想住的 <strong class="text-white underline decoration-amber-300 decoration-2 underline-offset-4">2 間房源（一人兩票）</strong>！
+            已篩除不適合自駕與搭車的選項，精選 5 間東京包棟房源。請輸入姓名並選出你最想住的 <strong class="text-white underline decoration-amber-300 decoration-2 underline-offset-4">2 間房源（一人兩票）</strong>！
           </p>
         </div>
         <div class="flex items-center gap-2 shrink-0 flex-wrap">
-          <a href="https://www.airbnb.com.tw/wishlists/invite/04c34582-339f-450d-a823-5c68090a0c51?s=67&unique_share_id=078cf1ec-0d8b-41dd-90b3-98063eb9b7b3"
+          <a href="https://www.airbnb.com.tw/wishlists/invite/04c34582-339f-450d-a823-5c68090a0c51?s=67&unique_share_id=82bf1284-9d31-41aa-9155-ef3f052a7296"
              target="_blank" rel="noopener noreferrer"
              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-sm font-medium transition">
             <i data-lucide="external-link" class="w-4 h-4"></i>
@@ -82,7 +82,7 @@
         <button type="button" data-tab="vote" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition whitespace-nowrap flex items-center gap-1.5">
           <i data-lucide="vote" class="w-4 h-4"></i>
           <span>房源投票</span>
-          <span class="px-1.5 py-0.5 text-xs rounded-md bg-white/20">4</span>
+          <span class="px-1.5 py-0.5 text-xs rounded-md bg-white/20">5</span>
         </button>
         <button type="button" data-tab="compare" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition whitespace-nowrap flex items-center gap-1.5">
           <i data-lucide="table-2" class="w-4 h-4"></i>
@@ -143,9 +143,9 @@
       <!-- Filter & Sort Bar -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex items-center gap-1.5 flex-wrap" id="lineFilterGroup">
-          <button type="button" data-line="all" class="line-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition">全部房源 (4)</button>
+          <button type="button" data-line="all" class="line-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition">全部房源 (5)</button>
           <button type="button" data-line="JR 總武線直達新宿" class="line-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition">JR 總武線直達新宿 (2)</button>
-          <button type="button" data-line="京成線近晴空塔" class="line-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition">京成線近晴空塔 (2)</button>
+          <button type="button" data-line="京成線近晴空塔" class="line-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition">京成線近晴空塔 (3)</button>
         </div>
 
         <div class="flex items-center gap-2">
@@ -168,7 +168,7 @@
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h2 class="text-lg font-bold text-slate-900">4 間東京市區房源規格一覽（2 晚）</h2>
+            <h2 class="text-lg font-bold text-slate-900">5 間東京市區房源規格一覽（2 晚）</h2>
             <p class="text-xs text-slate-500 mt-0.5">價格依據 Airbnb 2027/02/08–02/10（2 晚、5 位大人）即時查詢，每人均攤以 5 人平分 2 晚總價估算。</p>
           </div>
           <span class="text-xs text-slate-500 bg-slate-100 px-3 py-1 rounded-full w-fit">向右滑動可看完整欄位 →</span>
@@ -209,7 +209,7 @@
             </h2>
             <span class="text-xs text-slate-500">一人兩票即時統計</span>
           </div>
-          <div class="relative h-64 w-full">
+          <div class="relative h-72 w-full">
             <canvas id="resultsChart"></canvas>
           </div>
         </div>
@@ -447,7 +447,7 @@
         cancelPolicy: '預訂 24 小時後不可退款',
         cancelStrict: true,
         highlights: [
-          '4 間中價格最親民（NT$9,426／2 晚，每人 2 晚約 $1,885）',
+          '5 間中價格最親民（NT$9,426／2 晚，每人 2 晚約 $1,885）',
           '離晴空塔（1.5km）與淺草（2.2km）最近，隔壁 0 分鐘就是超市、步行 4 分鐘到車站',
           '擁有 2 間浴室＋2 間廁所，5 人洗澡免排隊，並附洗碗機與一氧化碳警報器'
         ],
@@ -493,12 +493,52 @@
           'JR 總武線龜戶站步行 8 分鐘直達新宿／秋葉原，11:00 退房、周邊商圈熱鬧'
         ],
         caveats: [
-          '4 間中總價最高（NT$13,650／2 晚，每人 2 晚約 $2,730），且訂後 24 小時即不可退款',
+          '5 間中總價最高（NT$13,650／2 晚，每人 2 晚約 $2,730），且訂後 24 小時即不可退款',
           '未標示車位長寬高限制，下訂前須先向房東確認能否停 8 人座 MPV（4.70m）',
           '住客提醒樓梯較陡；內文僅載明 1 間浴室（5 人需輪流洗澡）；未提供一氧化碳警報器'
         ],
         url: 'https://www.airbnb.com.tw/rooms/1319504078935143611?adults=5&children=0&infants=0&pets=0&check_in=2027-02-08&check_out=2027-02-10',
         image: 'https://a0.muscache.com/im/pictures/hosting/Hosting-1319504078935143611/original/0edb8950-c9b6-4367-8dee-b5e8b0d5ebb0.jpeg?im_w=720'
+      },
+      {
+        id: 'tokyo-7',
+        order: 7,
+        shortTitle: '墨田和風新築獨棟（八廣站 6 分）',
+        fullTitle: '【浅草エリア】スカイツリー近くの和モダンな隠れ家｜一棟丸ごと貸切',
+        area: '墨田區',
+        station: '京成八廣站 步行 6 分',
+        lineGroup: '京成線近晴空塔',
+        host: 'Yugang（超讚房東）',
+        priceTwd: 11130,
+        origPriceTwd: 13438,
+        rating: 5.0,
+        reviews: 8,
+        badges: ['5.0 滿分新築', '旅客精選', '1/9 前免費取消'],
+        capacity: '8 人',
+        roomsSummary: '3 房 · 8 床 · 1 浴 3 廁',
+        sizeNote: '新築和風現代獨棟（1 間淋浴／浴缸浴室＋3 間廁所）',
+        bedDetails: [
+          '臥室 1：1 張小型雙人床＋1 張日式床墊',
+          '臥室 2：1 張小型雙人床＋1 張日式床墊',
+          '臥室 3：2 張小型雙人床＋2 張日式床墊'
+        ],
+        parking: '⚠️ 限小型車（房東註明 Voxy 非常緊繃，住客反映大車停不下）',
+        parkingStatus: 'danger',
+        parkingAlert: '⚠️ 8 人座 MPV 停車注意：車庫標示限小型車，房東註明「TOYOTA VOXY 尺寸可停但非常緊繃，建議更小車款」；住客評價也提到大型租賃車無法停入，可能需改停附近付費停車場。',
+        cancelPolicy: '1/9 前免費取消（2/1 前部分退款）',
+        cancelStrict: false,
+        highlights: [
+          '5.0 滿分新築設計師和風現代獨棟（乾淨度 5.0、性價比 5.0，合法旅館登記）',
+          '共有 3 間廁所免搶廁所；鄰近淺草、晴空塔與上野，步行 6 分鐘到京成八廣站',
+          '附廚房、洗衣機、浴缸、11:00 退房且無需特別整理；1/9 前可免費取消'
+        ],
+        caveats: [
+          '⚠️ 車位偏小（限小型車，Voxy/Noah 非常緊繃甚至停不下）',
+          '僅 1 間洗澡浴室（5 人需輪流洗澡），且樓梯較窄搬重行李較費力',
+          '地點評分 4.2 偏低、評價數僅 8 則；入住時間較晚（17:00 後）、裝有室外監視器'
+        ],
+        url: 'https://www.airbnb.com.tw/rooms/1770505993351712195?adults=5&children=0&infants=0&pets=0&check_in=2027-02-08&check_out=2027-02-10',
+        image: 'https://a0.muscache.com/im/pictures/hosting/Hosting-1770505993351712195/original/3b235e19-ed58-4f0a-9abf-171c8f75b969.jpeg'
       }
     ];
 
