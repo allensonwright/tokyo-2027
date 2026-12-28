@@ -350,7 +350,7 @@
         origPriceTwd: 11541,
         rating: 4.88,
         reviews: 24,
-        badges: ['旅客精選・零負評', '1 浴 2 廁', '2/9 前免費取消'],
+        badges: ['確認可停 8 人座', '旅客精選・零負評', '2/9 前免費取消'],
         capacity: '8 人',
         roomsSummary: '4 房 · 12 床 · 1 浴 2 廁',
         sizeNote: '2 層樓全室榻榻米獨棟（須上下樓梯）',
@@ -359,8 +359,9 @@
           '住客好評 Nitori 寢具好睡',
           '實際配置為 1 間浴室＋2 間獨立廁所'
         ],
-        parking: '建築物內免費平面停車位（數量與尺寸未標，訂前需確認 8 人座 MPV）',
-        parkingStatus: 'check',
+        parking: '建築物內免費平面停車位（已確認可停 8 人座 MPV）',
+        parkingStatus: 'confirmed',
+        parkingLabel: '已確認可停 8 人座',
         parkingAlert: '',
         cancelPolicy: '2/9 前免費取消（之後部分退款）',
         cancelStrict: false,
@@ -371,8 +372,8 @@
           '原價 NT$11,541 折後 NT$9,967（低於 60 天均價），每人約 NT$1,993'
         ],
         caveats: [
-          '未標註免費車位尺寸／入口寬度，訂房前須先確認 4.7m×1.73m×1.93m 能否停入',
-          '有舊評價僅提到 3 間房有冷氣，須確認 4 間房是否皆有冷暖氣；無烘衣機、無 CO 警報器、無欄杆高處空間'
+          '有舊評價僅提到 3 間房有冷氣，須確認 4 間房是否皆有冷暖氣',
+          '無烘衣機、無一氧化碳警報器（有煙霧警報器）、標註有無欄杆高處空間'
         ],
         url: 'https://www.airbnb.com.tw/rooms/1047721947417473942?adults=5&children=0&infants=0&pets=0&check_in=2027-02-10&check_out=2027-02-12',
         image: 'https://a0.muscache.com/im/pictures/miso/Hosting-1047721947417473942/original/fea681d2-736c-429c-92cd-9a225ab2057c.jpeg?im_w=720'
@@ -402,6 +403,7 @@
         ],
         parking: '屋前免費位限小車；大型車／MPV 訂房後預先聯絡，房東會安排附近合作停車場',
         parkingStatus: 'confirmed',
+        parkingLabel: 'MPV 可安排合作位',
         parkingAlert: '',
         cancelPolicy: '2/9 前免費取消（之後部分退款）',
         cancelStrict: false,
@@ -479,9 +481,10 @@
           '臥室 2（客廳兼臥室）：1 張小型雙人沙發床',
           '臥室 3：2 張小型雙人床'
         ],
-        parking: '周圍免費住家車庫（1 格，住客反映 8 人車入口偏窄需小心）',
+        parking: '周圍免費住家車庫（1 格，房東確認可停 8 人座 MPV）',
         parkingStatus: 'danger',
-        parkingAlert: '⚠️ 雙重風險：(1) 緊鄰鐵軌，30 則評價提到清晨 5 點～半夜 12 點多電車經過會整棟震動吵鬧（淺眠慎選）；(2) 住客反映 8 人車進車庫入口偏窄，訂前須確認 4.7m×1.73m×1.93m 能否進出。',
+        parkingLabel: '確認可停（鐵軌噪音）',
+        parkingAlert: '⚠️ 鐵軌噪音提醒：緊鄰鐵軌，30 則評價提到清晨 5 點～半夜 12 點多電車經過會整棟震動吵鬧（淺眠慎選）；停車部分已獲房東確認沒問題。',
         cancelPolicy: '2/5 前免費取消（之後部分退款）',
         cancelStrict: false,
         highlights: [
@@ -492,7 +495,7 @@
         caveats: [
           '緊鄰鐵軌：電車清晨 5 點～凌晨 1 點行駛（每 7–15 分一班），震動與噪音明顯（房東有附耳塞）',
           '罰款條款極嚴：禁菸／臥室禁食／堵馬桶等各罰 ¥30,000、遺失鑰匙 ¥20,000、人數不符每人罰 ¥10,000',
-          '車庫入口窄；有住客提到老屋污漬與裡面那間廁所沒鎖'
+          '有住客提到老屋污漬與裡面那間廁所沒鎖'
         ],
         url: 'https://www.airbnb.com.tw/rooms/1433072389012218235?adults=5&children=0&infants=0&pets=0&check_in=2027-02-10&check_out=2027-02-12',
         image: 'https://a0.muscache.com/im/pictures/hosting/Hosting-1433072389012218235/original/d7b07faa-dd1c-4104-abf8-becfee7ac3a4.jpeg?im_w=720'
@@ -913,7 +916,7 @@
                 ${item.parkingStatus !== 'none' ? `
                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg ${parkingPillClass}">
                   <i data-lucide="car" class="w-3.5 h-3.5 shrink-0"></i>
-                  ${item.parkingStatus === 'good' ? '有 2 免費車位' : item.parkingStatus === 'confirmed' ? 'MPV 可安排合作位' : item.parkingStatus === 'danger' ? '8 人車窄／有鐵軌噪音' : '免費車位（需確認 4.7m）'}
+                  ${item.parkingLabel || (item.parkingStatus === 'good' ? '有 2 免費車位' : item.parkingStatus === 'confirmed' ? '已確認可停 8 人座' : item.parkingStatus === 'danger' ? '8 人車窄／有鐵軌噪音' : '免費車位（需確認 4.7m）')}
                 </span>
                 ` : ''}
                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg ${item.cancelStrict ? 'bg-rose-50 text-rose-700 border border-rose-200 font-semibold' : 'bg-slate-100 text-slate-700'}">
