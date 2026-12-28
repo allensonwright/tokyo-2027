@@ -1,0 +1,1606 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>成田機場 2027 住宿投票｜一人兩票</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .narita-hero {
+      background: linear-gradient(135deg, #0f172a 0%, #115e59 55%, #0f766e 100%);
+    }
+    .card-selected {
+      box-shadow: 0 0 0 2.5px #0d9488, 0 12px 24px -8px rgba(13, 148, 136, 0.25);
+    }
+    .img-fallback-bg {
+      background: linear-gradient(135deg, #115e59 0%, #0d9488 55%, #2dd4bf 100%);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-slide-up { animation: slideUp 0.22s ease-out; }
+  </style>
+</head>
+<body class="min-h-screen pb-32 antialiased">
+
+  <!-- Header / Hero -->
+  <header class="narita-hero text-white relative overflow-hidden">
+    <svg class="absolute bottom-2 right-4 w-64 h-40 opacity-15 pointer-events-none select-none" viewBox="0 0 260 160" fill="none" aria-hidden="true">
+      <path d="M22 115 L238 42" stroke="white" stroke-width="2" stroke-dasharray="6 6" opacity="0.5"/>
+      <path d="M192 34 L218 24 C224 22 229 26 226 32 L212 46 L218 76 L204 82 L190 56 L168 65 L170 79 L160 83 L152 67 L138 60 L148 56 L162 57 L180 46 L164 26 L177 21 Z" fill="white"/>
+      <rect x="40" y="102" width="18" height="58" rx="2" fill="white"/>
+      <rect x="31" y="88" width="36" height="16" rx="3" fill="white"/>
+      <rect x="36" y="92" width="26" height="6" rx="1" fill="#99f6e4"/>
+      <path d="M49 88 L49 74" stroke="white" stroke-width="2.5"/>
+      <circle cx="49" cy="72" r="3" fill="#fde68a"/>
+    </svg>
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-7 sm:py-9 relative z-10">
+      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-medium tracking-wide text-teal-100 mb-3">
+            <i data-lucide="plane-takeoff" class="w-3.5 h-3.5"></i>
+            <span>2027/02/10（三）– 02/12（五）· 2 晚 · 5 位大人自駕（2/12 08:30 還車）</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">成田機場周邊住宿投票站</h1>
+          <p class="text-teal-100/90 text-sm sm:text-base mt-1.5 max-w-2xl">
+            已剔除取消過嚴的印西與車位過窄的富里市，精選 4 間成田周邊包棟房源。請輸入姓名並選出你最想住的 <strong class="text-white underline decoration-amber-300 decoration-2 underline-offset-4">2 間房源（一人兩票）</strong>！
+          </p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0 flex-wrap">
+          <a href="https://www.airbnb.com.tw/wishlists/invite/d30f8ff6-3007-4894-b90e-49707ef7203e?s=67&unique_share_id=fbccf04c-8314-498f-bbb0-9305de24e042"
+             target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-sm font-medium transition">
+            <i data-lucide="external-link" class="w-4 h-4"></i>
+            <span>原始心願單</span>
+          </a>
+          <button id="cloudRefreshBtn" type="button"
+                  class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-400/20 hover:bg-emerald-400/30 border border-emerald-300/40 text-emerald-100 text-sm font-medium transition">
+            <i data-lucide="cloud" class="w-4 h-4"></i>
+            <span id="cloudStatusLabel">雲端同步中</span>
+          </button>
+          <button id="headerShareBtn" type="button"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 text-sm font-semibold transition shadow-sm">
+            <i data-lucide="share-2" class="w-4 h-4"></i>
+            <span>分享 / 合併票數</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center gap-1.5 mt-6 bg-slate-900/30 p-1 rounded-xl w-fit max-w-full overflow-x-auto no-scrollbar" aria-label="主要功能分頁">
+        <button type="button" data-tab="vote" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="vote" class="w-4 h-4"></i>
+          <span>房源投票</span>
+          <span class="px-1.5 py-0.5 text-xs rounded-md bg-white/20">4</span>
+        </button>
+        <button type="button" data-tab="compare" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="table-2" class="w-4 h-4"></i>
+          <span>規格對照表</span>
+        </button>
+        <button type="button" data-tab="results" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+          <span>開票與同步</span>
+          <span id="navVoteCount" class="px-1.5 py-0.5 text-xs rounded-md bg-white/20">0 人</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 mt-6">
+
+    <!-- TAB 1: VOTE -->
+    <section id="tab-vote" class="space-y-5">
+      <!-- Voter Info Panel -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+        <div class="flex flex-col lg:flex-row lg:items-center gap-4 justify-between">
+          <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="voterNameInput" class="block text-xs font-semibold text-slate-600 mb-1">
+                你的名字（必填，一人兩票）
+              </label>
+              <div class="relative">
+                <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input id="voterNameInput" type="text" maxlength="24" placeholder="例如：威甫、小明..."
+                       class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition" />
+              </div>
+            </div>
+            <div>
+              <label for="voterCommentInput" class="block text-xs font-semibold text-slate-600 mb-1">
+                投票理由／備註（選填）
+              </label>
+              <div class="relative">
+                <i data-lucide="message-square" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input id="voterCommentInput" type="text" maxlength="80" placeholder="例如：2/12 早起還車方便、附近有超市溫泉最重要..."
+                       class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition" />
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 lg:pl-4 lg:border-l lg:border-slate-200">
+            <div id="editingBanner" class="hidden w-full sm:w-auto inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium">
+              <span>正在修改投票</span>
+              <button id="cancelEditBtn" type="button" class="underline font-semibold hover:text-amber-950">取消</button>
+            </div>
+            <div class="flex items-center gap-2 text-xs text-slate-600 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
+              <i data-lucide="car" class="w-4 h-4 text-teal-600 shrink-0"></i>
+              <span>提醒：本趟為 <strong>8 人座 MPV（車長 4.70m）</strong>，投票前請特別留意各房源停車與取消政策。</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter & Sort Bar -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-1.5 flex-wrap" id="lineFilterGroup">
+          <button type="button" data-line="all" class="line-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition">全部房源 (4)</button>
+          <button type="button" data-line="佐倉市（京成線）" class="line-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition">佐倉市（京成線） (2)</button>
+          <button type="button" data-line="成田／八街（車程近）" class="line-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition">成田／八街（車程近） (2)</button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <label for="sortSelect" class="text-xs font-medium text-slate-500 whitespace-nowrap">排序：</label>
+          <select id="sortSelect" class="text-xs sm:text-sm bg-white border border-slate-300 rounded-xl px-3 py-1.5 font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500">
+            <option value="default">心願單編號順序</option>
+            <option value="votes">目前得票由高到低</option>
+            <option value="price_asc">2 晚總價由低到高</option>
+            <option value="rating_desc">評分由高到低</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Listings Grid (2x2 on desktop for 4 items) -->
+      <div id="listingsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+    </section>
+
+    <!-- TAB 2: COMPARE TABLE -->
+    <section id="tab-compare" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">4 間成田機場周邊房源規格一覽（2 晚）</h2>
+            <p class="text-xs text-slate-500 mt-0.5">價格依據 Airbnb 2027/02/10–02/12（2 晚、5 位大人）即時查詢，每人均攤以 5 人平分 2 晚總價估算。</p>
+          </div>
+          <span class="text-xs text-slate-500 bg-slate-100 px-3 py-1 rounded-full w-fit">向右滑動可看完整欄位 →</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm min-w-[960px]">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                <th class="py-3 px-4 font-semibold">房源</th>
+                <th class="py-3 px-3 font-semibold">區域／車站</th>
+                <th class="py-3 px-3 font-semibold text-right">2 晚總價 (TWD)</th>
+                <th class="py-3 px-3 font-semibold text-right">每人 2 晚 (÷5)</th>
+                <th class="py-3 px-3 font-semibold text-center">評分</th>
+                <th class="py-3 px-3 font-semibold">房型配置</th>
+                <th class="py-3 px-3 font-semibold">8 人座停車條件</th>
+                <th class="py-3 px-3 font-semibold">取消政策</th>
+                <th class="py-3 px-3 font-semibold text-center">目前得票</th>
+              </tr>
+            </thead>
+            <tbody id="compareTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: RESULTS & SYNC -->
+    <section id="tab-results" class="hidden space-y-5">
+      <!-- KPI Row -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" id="kpiRow"></div>
+
+      <!-- Chart + Voter History -->
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-5">
+        <div class="lg:col-span-3 bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="bar-chart-2" class="w-4 h-4 text-teal-600"></i>
+              <span>各房源得票分布</span>
+            </h2>
+            <span class="text-xs text-slate-500">一人兩票即時統計</span>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="resultsChart"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="users" class="w-4 h-4 text-teal-600"></i>
+              <span>同伴投票紀錄</span>
+            </h2>
+            <button id="clearAllVotesBtn" type="button" class="text-xs text-rose-600 hover:text-rose-700 font-medium hover:underline">
+              清空全部
+            </button>
+          </div>
+          <div id="voterHistoryList" class="space-y-2.5 flex-1 overflow-y-auto max-h-64 pr-1"></div>
+        </div>
+      </div>
+
+      <!-- Detailed Ranking Cards -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <h2 class="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
+          <i data-lucide="trophy" class="w-4 h-4 text-amber-500"></i>
+          <span>完整得票排行榜</span>
+        </h2>
+        <div id="leaderboardList" class="space-y-3"></div>
+      </div>
+
+      <!-- Multi-device Sync & LINE Export -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="refresh-cw" class="w-4 h-4 text-teal-600"></i>
+            <span>跨裝置分享與合併同伴票數</span>
+          </h2>
+          <p class="text-xs text-slate-500 mt-1">
+            若尚未填入成田專用的 Google Apps Script 雲端網址，同伴可於投票後複製同步碼貼到 LINE 群組，由主揪貼到下方合併；若已填入雲端網址則會自動即時同步。
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-2.5">
+          <button id="copyShareUrlBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold transition">
+            <i data-lucide="link" class="w-4 h-4"></i>
+            <span>複製含票數連結</span>
+          </button>
+          <button id="copyVoteCodeBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">
+            <i data-lucide="code-2" class="w-4 h-4"></i>
+            <span>複製投票同步碼</span>
+          </button>
+          <button id="copyLineSummaryBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
+            <i data-lucide="message-circle" class="w-4 h-4"></i>
+            <span>複製 LINE 戰況摘要</span>
+          </button>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100">
+          <label for="importCodeInput" class="block text-xs font-semibold text-slate-700 mb-1.5">
+            合併匯入同伴的投票同步碼（或含 #votes= 的連結）：
+          </label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="importCodeInput" type="text" placeholder="貼上同伴傳來的同步碼或網址..."
+                   class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            <button id="mergeVotesBtn" type="button" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold transition shrink-0">
+              合併匯入
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Sticky Bottom Ballot Bar -->
+  <div id="ballotBar" class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-lg z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="flex items-center justify-center w-11 h-11 rounded-xl bg-teal-50 border border-teal-200 text-teal-700 font-bold text-sm shrink-0">
+          <span id="selectedCountBadge">0/2</span>
+        </div>
+        <div class="min-w-0">
+          <p class="text-xs font-semibold text-slate-500" id="ballotStatusTitle">尚未選擇房源（每人最多投 2 票）</p>
+          <div id="selectedPills" class="flex items-center gap-1.5 flex-wrap mt-0.5">
+            <span class="text-xs text-slate-400">請點擊上方房源卡片的「投這間」</span>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="clearSelectionBtn" type="button" class="hidden px-3 py-2.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100 text-sm font-medium transition">
+          重選
+        </button>
+        <button id="submitVoteBtn" type="button"
+                class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-sm font-semibold transition shadow-sm">
+          <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+          <span id="submitVoteBtnLabel">送出我的投票</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Listing Detail Modal -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[88vh] overflow-y-auto shadow-2xl animate-slide-up">
+      <div id="detailModalContent"></div>
+    </div>
+  </div>
+
+  <!-- In-page Confirm Modal -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl animate-slide-up">
+      <h3 id="confirmModalTitle" class="text-lg font-bold text-slate-900">確認操作</h3>
+      <p id="confirmModalMessage" class="text-sm text-slate-600 mt-2"></p>
+      <div class="flex items-center justify-end gap-2 mt-5">
+        <button id="confirmCancelBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-medium">取消</button>
+        <button id="confirmOkBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">確認</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 space-y-2 pointer-events-none max-w-sm"></div>
+
+  <script>
+    // 【雲端同步設定】若要啟用成田專用雲端同步，請另開一份 Google 試算表部署 Apps Script 並貼入網址
+    const CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycby5IWbIX7Zhli9A1Glsv2bsbTEfrJUxcLBWTeSlIN2XxGg3OBIePooZm8aGUdHssyVDYA/exec';
+    const STORAGE_KEY = 'narita_2027_airbnb_votes_v1';
+    const MAX_VOTES_PER_PERSON = 2;
+    const GROUP_SIZE = 5;
+
+    const LISTINGS = [
+      {
+        id: 'narita-1',
+        order: 1,
+        shortTitle: '京成臼井站 2 分・タタミハウス',
+        fullTitle: 'タタミハウス 臼井駅から2分(観光人気成田山新勝寺アウトレット成田空港)価格は1~8人貸切一泊料金',
+        area: '佐倉市',
+        station: '京成臼井站 步行 2–3 分｜距機場約 30 分',
+        lineGroup: '佐倉市（京成線）',
+        host: '旅客精選（富海・中／日文）',
+        priceTwd: 9967,
+        origPriceTwd: 11541,
+        rating: 4.88,
+        reviews: 24,
+        badges: ['旅客精選・零負評', '1 浴 2 廁', '2/9 前免費取消'],
+        capacity: '8 人',
+        roomsSummary: '4 房 · 12 床 · 1 浴 2 廁',
+        sizeNote: '2 層樓全室榻榻米獨棟（須上下樓梯）',
+        bedDetails: [
+          '全室 4 間獨立日式榻榻米臥室（共 12 床）',
+          '住客好評 Nitori 寢具好睡',
+          '實際配置為 1 間浴室＋2 間獨立廁所'
+        ],
+        parking: '建築物內免費平面停車位（數量與尺寸未標，訂前需確認 8 人座 MPV）',
+        parkingStatus: 'check',
+        parkingAlert: '',
+        cancelPolicy: '2/9 前免費取消（之後部分退款）',
+        cancelStrict: false,
+        highlights: [
+          '4.88★ 旅客精選且 24 則全為 4–5 星零負評；步行 2 分有 AEON 超市、全家、藥妝與溫泉',
+          '房東會說中文、回覆率 100%，連住還會隔天幫忙收垃圾與換毛巾',
+          '4 房＋1 浴 2 廁空間寬裕，5 人不用搶廁所；2/9 前都能免費取消',
+          '原價 NT$11,541 折後 NT$9,967（低於 60 天均價），每人約 NT$1,993'
+        ],
+        caveats: [
+          '未標註免費車位尺寸／入口寬度，訂房前須先確認 4.7m×1.73m×1.93m 能否停入',
+          '有舊評價僅提到 3 間房有冷氣，須確認 4 間房是否皆有冷暖氣；無烘衣機、無 CO 警報器、無欄杆高處空間'
+        ],
+        url: 'https://www.airbnb.com.tw/rooms/1047721947417473942?adults=5&children=0&infants=0&pets=0&check_in=2027-02-10&check_out=2027-02-12',
+        image: 'https://a0.muscache.com/im/pictures/miso/Hosting-1047721947417473942/original/fea681d2-736c-429c-92cd-9a225ab2057c.jpeg?im_w=720'
+      },
+      {
+        id: 'narita-2',
+        order: 2,
+        shortTitle: '京成佐倉站 12 分・5DK 獨棟',
+        fullTitle: '直達成田機場・上野｜整棟出租適合多人｜最多11人｜3睡房｜免費泊車｜京成佐倉',
+        area: '佐倉市',
+        station: '京成佐倉站 步行 12 分｜開車距機場約 30 分',
+        lineGroup: '佐倉市（京成線）',
+        host: '超讚房東（Shogo・中／英／日文支援）',
+        priceTwd: 10775,
+        origPriceTwd: null,
+        rating: 4.94,
+        reviews: 18,
+        badges: ['MPV 可安排合作車位', '最高評分 4.94★', '2/9 前免費取消'],
+        capacity: '11 人',
+        roomsSummary: '3 房 · 7 床 · 1 浴 2 廁',
+        sizeNote: '2 層樓傳統獨棟住宅（5DK，屋齡約 50 年）',
+        bedDetails: [
+          '臥室 1：2 張傳統單人床',
+          '臥室 2：2 張小型雙人床',
+          '臥室 3：2 張小型雙人床',
+          '客廳：1 張沙發床'
+        ],
+        parking: '屋前免費位限小車；大型車／MPV 訂房後預先聯絡，房東會安排附近合作停車場',
+        parkingStatus: 'confirmed',
+        parkingAlert: '',
+        cancelPolicy: '2/9 前免費取消（之後部分退款）',
+        cancelStrict: false,
+        highlights: [
+          '4 間中評分最高（4.94★，94% 為 5 星），乾淨度 4.9、入住 5.0、溝通 4.9',
+          '2/9 前皆可免費取消，有支援中／英文工作人員，浴室含暖風乾燥機',
+          '1F 浴室＋廁所、2F 第二間廁所，5 人入住動線舒適且床位充足（3 房 7 床）',
+          '多位開 SUV／大車的住客證實房東有協助安排附近合作停車位'
+        ],
+        caveats: [
+          '價格為 4 間中最高（NT$10,775，每人約 NT$2,155）；屋齡約 50 年、臥室在 2 樓需走樓梯',
+          '大型車需停附近合作停車場（訂房後務必預先聯絡房東）；未安裝一氧化碳警報器（有煙霧警報器）'
+        ],
+        url: 'https://www.airbnb.com.tw/rooms/1627513344931335554?adults=5&children=0&infants=0&pets=0&check_in=2027-02-10&check_out=2027-02-12',
+        image: 'https://a0.muscache.com/im/pictures/hosting/Hosting-1627513344931335554/original/54325ef5-5696-462d-be4f-318036a26344.jpeg?im_w=720'
+      },
+      {
+        id: 'narita-3',
+        order: 3,
+        shortTitle: '八街市・IZUMI HOUSE（2 車位）',
+        fullTitle: '【成田機場車25分！】最多8人＆2車位｜適合機場出行及長住的獨棟包棟',
+        area: '八街市',
+        station: '距機場車程約 25 分｜近酒酒井 Outlets 13–15 分',
+        lineGroup: '成田／八街（車程近）',
+        host: '超讚房東（Kazu）',
+        priceTwd: 9348,
+        origPriceTwd: null,
+        rating: 4.71,
+        reviews: 41,
+        badges: ['最便宜 NT$9,348', '2 個免費車位', '僅 1 間衛浴'],
+        capacity: '8 人',
+        roomsSummary: '3 房 · 7 床 · 1 衛浴',
+        sizeNote: '2 層樓獨棟包棟（需上下樓梯）',
+        bedDetails: [
+          '臥室 1（2F）：2 張傳統單人床',
+          '臥室 2（2F）：1 張小型雙人床＋1 張傳統單人床',
+          '臥室 3（1F 和室）：3 張日式床墊'
+        ],
+        parking: '建築物內提供 2 個免費停車位（尺寸未標，大機率寬裕但仍建議確認）',
+        parkingStatus: 'good',
+        parkingAlert: '',
+        cancelPolicy: '2/5 前免費取消（之後部分退款）',
+        cancelStrict: false,
+        highlights: [
+          '4 間中最便宜（NT$9,348，每人約 NT$1,870），且提供 2 個免費停車位',
+          '環境安靜、屋內新淨明亮，車程 3 分有 7-11、7 分內有超市藥妝、15 分內到酒酒井 Outlets',
+          '娛樂設備豐富（桌遊、Switch 等），1F 有和室臥室適合行李多的旅伴'
+        ],
+        caveats: [
+          '最大短板：僅 1 間衛浴（且主頁未詳述浴廁是否分離），5 位成人早晚容易排隊',
+          '近期（2026/11）有 4 星評價反映部分杯盤發霉、浴缸偏深；另有 1 星嫌兒童玩具太多；未回報煙霧／CO 警報器'
+        ],
+        url: 'https://www.airbnb.com.tw/rooms/1474684762098311379?adults=5&children=0&infants=0&pets=0&check_in=2027-02-10&check_out=2027-02-12',
+        image: 'https://a0.muscache.com/im/pictures/hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MTQ3NDY4NDc2MjA5ODMxMTM3OQ==/original/f24d4b80-350e-4ca1-a20d-53c611262a4a.jpeg?im_w=720'
+      },
+      {
+        id: 'narita-4',
+        order: 4,
+        shortTitle: '成田站 800m・平房獨棟（鐵軌旁）',
+        fullTitle: '一棟貸しで、10名まで宿泊可能。成田駅から800メートル 成田空港、成田山へのアクセス抜群！',
+        area: '成田市',
+        station: '成田站 步行 10 分｜開車距機場約 15 分',
+        lineGroup: '成田／八街（車程近）',
+        host: '超讚房東（Local Base）',
+        priceTwd: 9629,
+        origPriceTwd: null,
+        rating: 4.80,
+        reviews: 126,
+        badges: ['距機場僅 15 分', '平房免爬梯', '鐵軌噪音警告'],
+        capacity: '10 人',
+        roomsSummary: '3 房 · 5 床 · 2 衛（平房）',
+        sizeNote: '平房古民家改建，免爬樓梯（房東建議 6 人最舒適）',
+        bedDetails: [
+          '臥室 1：2 張小型雙人／雙人床',
+          '臥室 2（客廳兼臥室）：1 張小型雙人沙發床',
+          '臥室 3：2 張小型雙人床'
+        ],
+        parking: '周圍免費住家車庫（1 格，住客反映 8 人車入口偏窄需小心）',
+        parkingStatus: 'danger',
+        parkingAlert: '⚠️ 雙重風險：(1) 緊鄰鐵軌，30 則評價提到清晨 5 點～半夜 12 點多電車經過會整棟震動吵鬧（淺眠慎選）；(2) 住客反映 8 人車進車庫入口偏窄，訂前須確認 4.7m×1.73m×1.93m 能否進出。',
+        cancelPolicy: '2/5 前免費取消（之後部分退款）',
+        cancelStrict: false,
+        highlights: [
+          '離成田機場最近（開車約 15 分鐘），2/12 早上 08:30 還車最順不趕路',
+          '平房格局免扛大行李箱爬樓梯，2 間衛浴，鄰近成田山新勝寺與成田站商圈',
+          '評價數最多（126 則，4.80★，2/1 星為 0%），2/5 前免費取消'
+        ],
+        caveats: [
+          '緊鄰鐵軌：電車清晨 5 點～凌晨 1 點行駛（每 7–15 分一班），震動與噪音明顯（房東有附耳塞）',
+          '罰款條款極嚴：禁菸／臥室禁食／堵馬桶等各罰 ¥30,000、遺失鑰匙 ¥20,000、人數不符每人罰 ¥10,000',
+          '車庫入口窄；有住客提到老屋污漬與裡面那間廁所沒鎖'
+        ],
+        url: 'https://www.airbnb.com.tw/rooms/1433072389012218235?adults=5&children=0&infants=0&pets=0&check_in=2027-02-10&check_out=2027-02-12',
+        image: 'https://a0.muscache.com/im/pictures/hosting/Hosting-1433072389012218235/original/d7b07faa-dd1c-4104-abf8-becfee7ac3a4.jpeg?im_w=720'
+      }
+    ];
+
+    const state = {
+      activeTab: 'vote',
+      lineFilter: 'all',
+      sortBy: 'default',
+      votes: [],
+      draftChoices: [],
+      editingVoteId: null,
+      chartInstance: null,
+      confirmCallback: null
+    };
+
+    // --- Persistence & Cloud Sync Helpers ---
+    function loadVotesFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return sanitizeVotes(parsed);
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    function saveVotesToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.votes));
+      } catch (e) {}
+    }
+
+    async function fetchCloudVotes(silent = false) {
+      if (!CLOUD_API_URL) return;
+      const label = document.getElementById('cloudStatusLabel');
+      if (label) label.textContent = '同步中...';
+      try {
+        const res = await fetch(CLOUD_API_URL, { method: 'GET', cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const arr = Array.isArray(data) ? data : (Array.isArray(data.votes) ? data.votes : []);
+        state.votes = sanitizeVotes(arr);
+        saveVotesToStorage();
+        renderAll();
+        if (label) label.textContent = '雲端已同步';
+        if (!silent) showToast('已從雲端更新最新票數！', 'info');
+      } catch (e) {
+        if (label) label.textContent = '雲端連線失敗';
+        if (!silent) showToast('雲端同步失敗，目前顯示本機快取資料', 'warning');
+      }
+    }
+
+    async function pushCloudAction(payload) {
+      if (!CLOUD_API_URL) return;
+      const label = document.getElementById('cloudStatusLabel');
+      if (label) label.textContent = '上傳中...';
+      try {
+        const res = await fetch(CLOUD_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (Array.isArray(data.votes)) {
+          state.votes = sanitizeVotes(data.votes);
+          saveVotesToStorage();
+          renderAll();
+        }
+        if (label) label.textContent = '雲端已同步';
+      } catch (e) {
+        if (label) label.textContent = '上傳失敗(已存本機)';
+        showToast('票數已存本機，但雲端同步失敗，請稍後重試', 'warning');
+      }
+    }
+
+    function sanitizeVotes(arr) {
+      const validIds = new Set(LISTINGS.map(l => l.id));
+      const clean = [];
+      for (const item of arr) {
+        if (!item || typeof item.voterName !== 'string' || !item.voterName.trim()) continue;
+        const choices = Array.isArray(item.choices)
+          ? [...new Set(item.choices.filter(id => validIds.has(id)))].slice(0, MAX_VOTES_PER_PERSON)
+          : [];
+        if (choices.length === 0) continue;
+        clean.push({
+          id: String(item.id || ('v_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7))),
+          voterName: item.voterName.trim().slice(0, 24),
+          choices,
+          comment: typeof item.comment === 'string' ? item.comment.trim().slice(0, 80) : '',
+          updatedAt: item.updatedAt || new Date().toISOString()
+        });
+      }
+      return clean;
+    }
+
+    function encodeVotes(votes) {
+      const compact = votes.map(v => [v.voterName, v.choices, v.comment || '', v.updatedAt || '']);
+      const json = JSON.stringify(compact);
+      const bytes = new TextEncoder().encode(json);
+      let bin = '';
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodeVotes(input) {
+      let token = String(input || '').trim();
+      const hashIdx = token.indexOf('#votes=');
+      if (hashIdx !== -1) token = token.slice(hashIdx + 7);
+      if (token.startsWith('votes=')) token = token.slice(6);
+      if (token.startsWith('[') || token.startsWith('{')) {
+        const parsed = JSON.parse(token);
+        return sanitizeVotes(Array.isArray(parsed) ? parsed : [parsed]);
+      }
+      const b64 = token.replace(/-/g, '+').replace(/_/g, '/');
+      const pad = b64.length % 4 ? '='.repeat(4 - (b64.length % 4)) : '';
+      const bin = atob(b64 + pad);
+      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+      const json = new TextDecoder().decode(bytes);
+      const parsed = JSON.parse(json);
+      if (!Array.isArray(parsed)) return [];
+      const expanded = parsed.map((row, idx) => {
+        if (Array.isArray(row)) {
+          return {
+            id: 'imp_' + Date.now() + '_' + idx,
+            voterName: row[0],
+            choices: row[1],
+            comment: row[2] || '',
+            updatedAt: row[3] || new Date().toISOString()
+          };
+        }
+        return row;
+      });
+      return sanitizeVotes(expanded);
+    }
+
+    function mergeVoteRecords(incoming) {
+      let added = 0;
+      let updated = 0;
+      for (const rec of incoming) {
+        const key = rec.voterName.toLowerCase();
+        const existingIdx = state.votes.findIndex(v => v.voterName.toLowerCase() === key);
+        if (existingIdx === -1) {
+          state.votes.push(rec);
+          added++;
+        } else {
+          state.votes[existingIdx] = { ...state.votes[existingIdx], ...rec, id: state.votes[existingIdx].id };
+          updated++;
+        }
+      }
+      saveVotesToStorage();
+      return { added, updated };
+    }
+
+    function loadVotesFromUrlHash() {
+      try {
+        if (window.location.hash && window.location.hash.includes('votes=')) {
+          const decoded = decodeVotes(window.location.hash);
+          if (decoded.length > 0) {
+            const { added, updated } = mergeVoteRecords(decoded);
+            if (added > 0 || updated > 0) {
+              showToast(`已自動匯入連結中的投票資料（新增 ${added} 筆、更新 ${updated} 筆）`, 'info');
+            }
+          }
+        }
+      } catch (e) {}
+    }
+
+    // --- Calculations ---
+    function getVoteStats() {
+      const counts = {};
+      const votersByListing = {};
+      LISTINGS.forEach(l => {
+        counts[l.id] = 0;
+        votersByListing[l.id] = [];
+      });
+      state.votes.forEach(v => {
+        v.choices.forEach(id => {
+          if (counts[id] !== undefined) {
+            counts[id]++;
+            votersByListing[id].push(v.voterName);
+          }
+        });
+      });
+      const totalVotesCast = Object.values(counts).reduce((a, b) => a + b, 0);
+      const maxVotes = Math.max(0, ...Object.values(counts));
+      return { counts, votersByListing, totalVotesCast, maxVotes };
+    }
+
+    function formatTwd(num) {
+      return 'NT$ ' + Number(num).toLocaleString('zh-TW');
+    }
+
+    function perPersonPrice(priceTwd) {
+      return Math.round(priceTwd / GROUP_SIZE);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // --- UI Feedback ---
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const styles = {
+        success: 'bg-emerald-600 text-white',
+        warning: 'bg-amber-500 text-slate-950',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-900 text-white'
+      };
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 animate-slide-up ${styles[type] || styles.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3000);
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(successMsg, 'success');
+        }).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg, 'success');
+      } catch (e) {
+        showToast('無法自動複製，請手動選取複製', 'warning');
+      }
+      ta.remove();
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirmModalTitle').textContent = title;
+      document.getElementById('confirmModalMessage').textContent = message;
+      state.confirmCallback = onConfirm;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.add('hidden');
+      state.confirmCallback = null;
+    }
+
+    // --- Rendering ---
+    function renderAll() {
+      renderTabs();
+      renderLineButtons();
+      renderListingsGrid();
+      renderBallotBar();
+      renderCompareTable();
+      renderResultsTab();
+      document.getElementById('navVoteCount').textContent = `${state.votes.length} 人`;
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function renderTabs() {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === state.activeTab;
+        btn.classList.toggle('bg-white', isActive);
+        btn.classList.toggle('text-slate-900', isActive);
+        btn.classList.toggle('shadow-sm', isActive);
+        btn.classList.toggle('text-teal-100', !isActive);
+        btn.classList.toggle('hover:bg-white/10', !isActive);
+      });
+      ['vote', 'compare', 'results'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== state.activeTab);
+      });
+      document.getElementById('ballotBar').classList.toggle('hidden', state.activeTab !== 'vote');
+    }
+
+    function renderLineButtons() {
+      document.querySelectorAll('.line-btn').forEach(btn => {
+        const active = btn.dataset.line === state.lineFilter;
+        btn.className = active
+          ? 'line-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold border border-teal-600 bg-teal-600 text-white transition shadow-xs'
+          : 'line-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition';
+      });
+    }
+
+    function getFilteredSortedListings() {
+      const { counts } = getVoteStats();
+      let list = LISTINGS.filter(l => state.lineFilter === 'all' || l.lineGroup === state.lineFilter);
+      if (state.sortBy === 'votes') {
+        list.sort((a, b) => (counts[b.id] - counts[a.id]) || (b.rating - a.rating));
+      } else if (state.sortBy === 'price_asc') {
+        list.sort((a, b) => a.priceTwd - b.priceTwd);
+      } else if (state.sortBy === 'rating_desc') {
+        list.sort((a, b) => (b.rating - a.rating) || (b.reviews - a.reviews));
+      } else {
+        list.sort((a, b) => a.order - b.order);
+      }
+      return list;
+    }
+
+    function renderListingsGrid() {
+      const grid = document.getElementById('listingsGrid');
+      const { counts, votersByListing } = getVoteStats();
+      const items = getFilteredSortedListings();
+
+      grid.innerHTML = items.map(item => {
+        const isSelected = state.draftChoices.includes(item.id);
+        const voteCount = counts[item.id] || 0;
+        const voters = votersByListing[item.id] || [];
+        const pp = perPersonPrice(item.priceTwd);
+        const parkingPillClass = (item.parkingStatus === 'good' || item.parkingStatus === 'confirmed')
+          ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold'
+          : item.parkingStatus === 'danger'
+            ? 'bg-rose-50 text-rose-800 border border-rose-300 font-bold'
+            : 'bg-amber-50 text-amber-800 border border-amber-200 font-medium';
+
+        return `
+          <article class="bg-white rounded-2xl border ${isSelected ? 'border-teal-500 card-selected' : item.parkingStatus === 'danger' ? 'border-rose-200 hover:border-rose-300' : 'border-slate-200 hover:border-slate-300'} shadow-sm overflow-hidden flex flex-col transition-all duration-200">
+            <!-- Cover Image -->
+            <div class="relative aspect-[16/9] img-fallback-bg overflow-hidden group">
+              <img src="${escapeHtml(item.image)}"
+                   alt="${escapeHtml(item.shortTitle)}"
+                   referrerpolicy="no-referrer"
+                   loading="lazy"
+                   class="w-full h-full object-cover group-hover:scale-103 transition-transform duration-300"
+                   onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+              <div class="hidden absolute inset-0 flex flex-col items-center justify-center text-white/90 p-4 text-center">
+                <i data-lucide="plane-takeoff" class="w-10 h-10 mb-1 opacity-85"></i>
+                <span class="text-xs font-medium">${escapeHtml(item.shortTitle)}</span>
+              </div>
+
+              <!-- Top Badges -->
+              <div class="absolute top-3 left-3 flex flex-wrap gap-1.5 max-w-[76%]">
+                <span class="px-2.5 py-1 rounded-full bg-slate-900/80 backdrop-blur-sm text-white text-xs font-semibold">
+                  #${item.order} · ${escapeHtml(item.area)}
+                </span>
+                ${item.badges.slice(0, 2).map(b => `
+                  <span class="px-2.5 py-1 rounded-full ${b.includes('不可退') ? 'bg-rose-600 text-white' : (b.includes('Alphard') || b.includes('確認可停')) ? 'bg-emerald-500 text-white' : 'bg-white/95 text-slate-900'} text-xs font-semibold shadow-xs">${escapeHtml(b)}</span>
+                `).join('')}
+              </div>
+
+              <!-- Vote Count Pill -->
+              <div class="absolute top-3 right-3 px-2.5 py-1 rounded-full ${voteCount > 0 ? 'bg-amber-400 text-slate-950' : 'bg-white/90 text-slate-700'} text-xs font-bold shadow-sm flex items-center gap-1">
+                <i data-lucide="heart" class="w-3.5 h-3.5 ${voteCount > 0 ? 'fill-rose-600 text-rose-600' : ''}"></i>
+                <span>${voteCount} 票</span>
+              </div>
+
+              ${isSelected ? `
+                <div class="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-teal-600 text-white text-xs font-bold shadow-md flex items-center gap-1">
+                  <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                  <span>已選中</span>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Content -->
+            <div class="p-4 sm:p-5 flex-1 flex flex-col">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug">${escapeHtml(item.shortTitle)}</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(item.station)} · ${escapeHtml(item.lineGroup)}</p>
+                </div>
+                <div class="flex items-center gap-1 text-xs font-bold text-slate-800 shrink-0 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-lg">
+                  <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400 text-amber-500"></i>
+                  <span>${item.rating.toFixed(2)}</span>
+                  <span class="text-slate-500 font-normal">(${item.reviews})</span>
+                </div>
+              </div>
+
+              <!-- Price Row -->
+              <div class="mt-2.5 flex items-baseline flex-wrap gap-x-2 gap-y-0.5">
+                <span class="text-xl font-extrabold text-slate-900">${formatTwd(item.priceTwd)}</span>
+                <span class="text-xs text-slate-500">/ 2 晚</span>
+                ${item.origPriceTwd ? `<span class="text-xs text-slate-400 line-through">${formatTwd(item.origPriceTwd)}</span>` : ''}
+                <span class="text-xs font-semibold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md">
+                  約 ${formatTwd(pp)}／人（2晚）
+                </span>
+              </div>
+
+              <!-- Prominent Parking Red Flag Banner (for #5) -->
+              ${item.parkingAlert ? `
+                <div class="mt-3 p-3 rounded-xl bg-rose-50 border-2 border-rose-300 text-rose-900 text-xs leading-relaxed">
+                  <div class="font-bold text-rose-700 flex items-center gap-1.5 mb-0.5">
+                    <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0"></i>
+                    <span>8 人座 MPV 停車高度警戒</span>
+                  </div>
+                  <p>${escapeHtml(item.parkingAlert.replace('⚠️ 8 人座 MPV 停車雷點：', ''))}</p>
+                </div>
+              ` : ''}
+
+              <!-- Specs -->
+              <div class="mt-3 flex flex-wrap gap-1.5 text-xs">
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">
+                  <i data-lucide="bed-double" class="w-3.5 h-3.5 text-slate-500"></i>
+                  ${escapeHtml(item.roomsSummary)}
+                </span>
+                ${item.parkingStatus !== 'none' ? `
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg ${parkingPillClass}">
+                  <i data-lucide="car" class="w-3.5 h-3.5 shrink-0"></i>
+                  ${item.parkingStatus === 'good' ? '有 2 免費車位' : item.parkingStatus === 'confirmed' ? 'MPV 可安排合作位' : item.parkingStatus === 'danger' ? '8 人車窄／有鐵軌噪音' : '免費車位（需確認 4.7m）'}
+                </span>
+                ` : ''}
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg ${item.cancelStrict ? 'bg-rose-50 text-rose-700 border border-rose-200 font-semibold' : 'bg-slate-100 text-slate-700'}">
+                  <i data-lucide="calendar-x-2" class="w-3.5 h-3.5 shrink-0"></i>
+                  ${escapeHtml(item.cancelPolicy.split('（')[0])}
+                </span>
+              </div>
+
+              <!-- Top Highlight & Caveat -->
+              <div class="mt-3 space-y-1.5 text-xs flex-1">
+                <p class="text-slate-700 flex items-start gap-1.5">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5"></i>
+                  <span>${escapeHtml(item.highlights[0])}</span>
+                </p>
+                <p class="text-slate-600 flex items-start gap-1.5">
+                  <i data-lucide="alert-circle" class="w-3.5 h-3.5 ${item.parkingStatus === 'danger' ? 'text-rose-500' : 'text-amber-500'} shrink-0 mt-0.5"></i>
+                  <span>${escapeHtml(item.caveats[0])}</span>
+                </p>
+              </div>
+
+              <!-- Current Voters -->
+              ${voters.length > 0 ? `
+                <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[11px] text-slate-400">已投：</span>
+                  ${voters.map(name => `<span class="px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 text-[11px] font-medium">${escapeHtml(name)}</span>`).join('')}
+                </div>
+              ` : ''}
+
+              <!-- Actions -->
+              <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2">
+                <button type="button" data-action="toggle-vote" data-id="${item.id}"
+                        class="flex-1 py-2.5 px-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-1.5 ${
+                          isSelected
+                            ? 'bg-teal-600 hover:bg-teal-700 text-white shadow-sm'
+                            : 'bg-slate-900 hover:bg-slate-800 text-white'
+                        }">
+                  <i data-lucide="${isSelected ? 'check-circle-2' : 'plus-circle'}" class="w-4 h-4"></i>
+                  <span>${isSelected ? '已選擇（點擊取消）' : '投這間'}</span>
+                </button>
+                <button type="button" data-action="detail" data-id="${item.id}"
+                        class="py-2.5 px-3 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-medium transition" title="查看完整詳情">
+                  詳情
+                </button>
+                <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer"
+                   class="p-2.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 hover:text-rose-600 transition" title="開啟 Airbnb 頁面">
+                  <i data-lucide="external-link" class="w-4 h-4"></i>
+                </a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderBallotBar() {
+      const count = state.draftChoices.length;
+      document.getElementById('selectedCountBadge').textContent = `${count}/${MAX_VOTES_PER_PERSON}`;
+      const statusTitle = document.getElementById('ballotStatusTitle');
+      const pillsEl = document.getElementById('selectedPills');
+      const clearBtn = document.getElementById('clearSelectionBtn');
+      const submitBtn = document.getElementById('submitVoteBtn');
+      const submitLabel = document.getElementById('submitVoteBtnLabel');
+
+      if (count === 0) {
+        statusTitle.textContent = '尚未選擇房源（每人最多投 2 票）';
+        pillsEl.innerHTML = '<span class="text-xs text-slate-400">請點擊上方房源卡片的「投這間」</span>';
+        clearBtn.classList.add('hidden');
+        submitBtn.disabled = true;
+      } else {
+        statusTitle.textContent = count === MAX_VOTES_PER_PERSON
+          ? '已選滿 2 票！確認姓名後即可送出'
+          : `已選 ${count} 票（還可再選 ${MAX_VOTES_PER_PERSON - count} 間，或直接送出）`;
+        pillsEl.innerHTML = state.draftChoices.map(id => {
+          const item = LISTINGS.find(l => l.id === id);
+          return `
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800 text-xs font-semibold">
+              <span>#${item.order} ${escapeHtml(item.shortTitle)}</span>
+              <button type="button" data-action="remove-draft" data-id="${id}" class="hover:text-teal-950 ml-0.5" aria-label="取消選取">×</button>
+            </span>
+          `;
+        }).join('');
+        clearBtn.classList.remove('hidden');
+        submitBtn.disabled = false;
+      }
+
+      submitLabel.textContent = state.editingVoteId ? '更新我的投票' : '送出我的投票';
+      document.getElementById('editingBanner').classList.toggle('hidden', !state.editingVoteId);
+    }
+
+    function renderCompareTable() {
+      const tbody = document.getElementById('compareTableBody');
+      const { counts } = getVoteStats();
+      tbody.innerHTML = LISTINGS.map(item => {
+        const pp = perPersonPrice(item.priceTwd);
+        const vCount = counts[item.id] || 0;
+        return `
+          <tr class="${item.parkingStatus === 'danger' ? 'bg-rose-50/40 hover:bg-rose-50/70' : 'hover:bg-slate-50/80'} transition">
+            <td class="py-3.5 px-4">
+              <button type="button" data-action="detail" data-id="${item.id}" class="text-left font-bold text-teal-700 hover:underline">
+                #${item.order} ${escapeHtml(item.shortTitle)}
+              </button>
+              <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(item.sizeNote)}</div>
+            </td>
+            <td class="py-3.5 px-3 text-slate-700 whitespace-nowrap">
+              <div class="font-medium">${escapeHtml(item.area)}</div>
+              <div class="text-xs text-slate-500">${escapeHtml(item.station)}</div>
+            </td>
+            <td class="py-3.5 px-3 text-right whitespace-nowrap">
+              <div class="font-bold text-slate-900">${formatTwd(item.priceTwd)}</div>
+              ${item.origPriceTwd ? `<div class="text-xs text-slate-400 line-through">${formatTwd(item.origPriceTwd)}</div>` : ''}
+            </td>
+            <td class="py-3.5 px-3 text-right font-semibold text-teal-700 whitespace-nowrap">約 ${formatTwd(pp)}</td>
+            <td class="py-3.5 px-3 text-center whitespace-nowrap">
+              <span class="font-bold text-slate-900">★ ${item.rating.toFixed(2)}</span>
+              <div class="text-xs text-slate-500">${item.reviews} 則</div>
+            </td>
+            <td class="py-3.5 px-3 text-slate-700 whitespace-nowrap">
+              <div>${escapeHtml(item.roomsSummary)}</div>
+              <div class="text-xs text-slate-500">可住 ${escapeHtml(item.capacity)}</div>
+            </td>
+            <td class="py-3.5 px-3 text-xs max-w-[230px] ${item.parkingStatus === 'danger' ? 'text-rose-700 font-bold' : (item.parkingStatus === 'good' || item.parkingStatus === 'confirmed') ? 'text-emerald-700 font-semibold' : 'text-amber-800'}">
+              ${escapeHtml(item.parking)}
+            </td>
+            <td class="py-3.5 px-3 text-xs whitespace-nowrap ${item.cancelStrict ? 'text-rose-700 font-bold' : 'text-slate-700'}">
+              ${escapeHtml(item.cancelPolicy)}
+            </td>
+            <td class="py-3.5 px-3 text-center">
+              <span class="inline-flex items-center justify-center min-w-[2.5rem] px-2.5 py-1 rounded-full text-xs font-bold ${vCount > 0 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-500'}">
+                ${vCount} 票
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderResultsTab() {
+      const { counts, votersByListing, totalVotesCast, maxVotes } = getVoteStats();
+      const leaders = maxVotes > 0 ? LISTINGS.filter(l => counts[l.id] === maxVotes) : [];
+      const leaderText = leaders.length === 0
+        ? '尚無票數'
+        : leaders.length === 1
+          ? leaders[0].shortTitle
+          : `${leaders[0].shortTitle} 等 ${leaders.length} 間並列`;
+
+      document.getElementById('kpiRow').innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <div class="text-xs font-medium text-slate-500">已投票同伴</div>
+          <div class="text-2xl font-extrabold text-slate-900 mt-1">${state.votes.length} <span class="text-sm font-medium text-slate-400">/ 5 人</span></div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <div class="text-xs font-medium text-slate-500">累積總票數</div>
+          <div class="text-2xl font-extrabold text-teal-600 mt-1">${totalVotesCast} <span class="text-sm font-medium text-slate-400">票</span></div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <div class="text-xs font-medium text-slate-500">目前領先房源</div>
+          <div class="text-sm sm:text-base font-bold text-slate-900 mt-1.5 truncate" title="${escapeHtml(leaderText)}">${escapeHtml(leaderText)}</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <div class="text-xs font-medium text-slate-500">每人 2 晚預算 (÷5)</div>
+          <div class="text-base sm:text-lg font-extrabold text-emerald-700 mt-1">NT$ 1,885 – 2,730</div>
+        </div>
+      `;
+
+      const historyEl = document.getElementById('voterHistoryList');
+      if (state.votes.length === 0) {
+        historyEl.innerHTML = `
+          <div class="text-center py-10 text-slate-400 text-sm">
+            <p>目前還沒有人投票。</p>
+            <p class="text-xs mt-1">回到「房源投票」分頁投下你的兩票吧！</p>
+          </div>
+        `;
+      } else {
+        historyEl.innerHTML = state.votes.map(v => {
+          const pickedNames = v.choices.map(id => {
+            const l = LISTINGS.find(x => x.id === id);
+            return l ? `#${l.order} ${l.shortTitle}` : id;
+          });
+          return `
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-sm text-slate-900">${escapeHtml(v.voterName)}</span>
+                <div class="flex items-center gap-2 text-xs">
+                  <button type="button" data-action="edit-voter" data-vote-id="${v.id}" class="text-teal-600 hover:underline font-medium">修改</button>
+                  <button type="button" data-action="delete-voter" data-vote-id="${v.id}" class="text-rose-600 hover:underline font-medium">刪除</button>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-1 mt-1.5">
+                ${pickedNames.map(n => `<span class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-xs text-slate-700 font-medium">${escapeHtml(n)}</span>`).join('')}
+              </div>
+              ${v.comment ? `<p class="text-xs text-slate-500 mt-1.5 italic">「${escapeHtml(v.comment)}」</p>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      const sorted = [...LISTINGS].sort((a, b) => (counts[b.id] - counts[a.id]) || (b.rating - a.rating));
+      const medals = ['🥇', '🥈', '🥉'];
+      document.getElementById('leaderboardList').innerHTML = sorted.map((item, idx) => {
+        const c = counts[item.id] || 0;
+        const pct = totalVotesCast > 0 ? Math.round((c / totalVotesCast) * 100) : 0;
+        const voters = votersByListing[item.id] || [];
+        const rankLabel = c > 0 && idx < 3 ? medals[idx] : `#${idx + 1}`;
+        return `
+          <div class="p-3.5 rounded-xl border ${c > 0 && c === maxVotes ? 'border-amber-300 bg-amber-50/40' : 'border-slate-200 bg-white'}">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="text-lg font-bold w-7 text-center shrink-0">${rankLabel}</span>
+                <div class="min-w-0">
+                  <button type="button" data-action="detail" data-id="${item.id}" class="font-bold text-slate-900 hover:text-teal-700 text-sm sm:text-base truncate block text-left">
+                    #${item.order} ${escapeHtml(item.shortTitle)}
+                  </button>
+                  <div class="text-xs text-slate-500">${escapeHtml(item.station)} · ${formatTwd(item.priceTwd)}/2晚（約 ${formatTwd(perPersonPrice(item.priceTwd))}/人）· ★ ${item.rating.toFixed(2)}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0 pl-9 sm:pl-0">
+                <span class="text-sm font-extrabold text-teal-700">${c} 票</span>
+                <span class="text-xs text-slate-400">(${pct}%)</span>
+              </div>
+            </div>
+            <div class="mt-2.5 h-2 rounded-full bg-slate-100 overflow-hidden">
+              <div class="h-full rounded-full ${c > 0 && c === maxVotes ? 'bg-amber-400' : 'bg-teal-500'} transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+            ${voters.length > 0 ? `
+              <div class="mt-2 flex items-center gap-1.5 flex-wrap">
+                <span class="text-[11px] text-slate-400">支持者：</span>
+                ${voters.map(name => `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-medium">${escapeHtml(name)}</span>`).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      if (state.activeTab === 'results') {
+        renderChart(sorted, counts);
+      }
+    }
+
+    function renderChart(sortedListings, counts) {
+      const canvas = document.getElementById('resultsChart');
+      if (!canvas || typeof Chart === 'undefined') return;
+      const labels = sortedListings.map(l => `#${l.order} ${l.shortTitle.slice(0, 14)}${l.shortTitle.length > 14 ? '…' : ''}`);
+      const data = sortedListings.map(l => counts[l.id] || 0);
+      const maxVal = Math.max(2, ...data);
+
+      if (state.chartInstance) {
+        state.chartInstance.destroy();
+      }
+      state.chartInstance = new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: '得票數',
+            data,
+            backgroundColor: data.map((v, i) => (v > 0 && i === 0) ? '#f59e0b' : '#0d9488'),
+            borderRadius: 8,
+            barThickness: 26
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: ctx => ` ${ctx.parsed.x} 票` } }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              suggestedMax: maxVal,
+              ticks: { stepSize: 1, precision: 0 },
+              grid: { color: '#f1f5f9' }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { font: { size: 12 } }
+            }
+          }
+        }
+      });
+    }
+
+    function openDetailModal(listingId) {
+      const item = LISTINGS.find(l => l.id === listingId);
+      if (!item) return;
+      const isSelected = state.draftChoices.includes(item.id);
+      const { counts, votersByListing } = getVoteStats();
+      const voters = votersByListing[item.id] || [];
+
+      document.getElementById('detailModalContent').innerHTML = `
+        <div class="relative aspect-[16/9] img-fallback-bg overflow-hidden">
+          <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.shortTitle)}" referrerpolicy="no-referrer"
+               class="w-full h-full object-cover" onerror="this.style.display='none';" />
+          <button type="button" id="closeDetailModalBtn"
+                  class="absolute top-3 right-3 w-9 h-9 rounded-full bg-slate-900/75 hover:bg-slate-900 text-white flex items-center justify-center transition" aria-label="關閉">
+            ✕
+          </button>
+          <div class="absolute bottom-3 left-3 flex flex-wrap gap-1.5">
+            <span class="px-2.5 py-1 rounded-full bg-slate-900/80 text-white text-xs font-semibold">#${item.order} · ${escapeHtml(item.area)} · ${escapeHtml(item.station)}</span>
+            <span class="px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-bold">目前 ${counts[item.id] || 0} 票</span>
+          </div>
+        </div>
+        <div class="p-5 sm:p-6 space-y-4">
+          <div>
+            <div class="flex flex-wrap gap-1.5 mb-2">
+              ${item.badges.map(b => `<span class="px-2 py-0.5 rounded-md ${b.includes('不可退') ? 'bg-rose-100 text-rose-800' : 'bg-teal-50 text-teal-700'} text-xs font-semibold">${escapeHtml(b)}</span>`).join('')}
+            </div>
+            <h3 class="text-lg sm:text-xl font-bold text-slate-900">${escapeHtml(item.fullTitle)}</h3>
+            <p class="text-xs text-slate-500 mt-1">房東：${escapeHtml(item.host)} · ★ ${item.rating.toFixed(2)}（${item.reviews} 則評價）· ${escapeHtml(item.sizeNote)}</p>
+          </div>
+
+          ${item.parkingAlert ? `
+            <div class="p-3.5 rounded-xl bg-rose-50 border-2 border-rose-300 text-rose-900 text-xs leading-relaxed">
+              <div class="font-bold text-rose-700 mb-1">⚠️ 8 人座 MPV 停車高度警戒</div>
+              <p>${escapeHtml(item.parkingAlert.replace('⚠️ 8 人座 MPV 停車雷點：', ''))}</p>
+            </div>
+          ` : ''}
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+            <div>
+              <div class="text-xs text-slate-500">2 晚總價 (5人)</div>
+              <div class="text-base font-extrabold text-slate-900">${formatTwd(item.priceTwd)}</div>
+              ${item.origPriceTwd ? `<div class="text-xs text-slate-400 line-through">${formatTwd(item.origPriceTwd)}</div>` : ''}
+            </div>
+            <div>
+              <div class="text-xs text-slate-500">每人 2 晚 (÷5)</div>
+              <div class="text-base font-extrabold text-teal-700">約 ${formatTwd(perPersonPrice(item.priceTwd))}</div>
+              <div class="text-[11px] ${item.cancelStrict ? 'text-rose-700 font-semibold' : 'text-slate-500'}">${escapeHtml(item.cancelPolicy)}</div>
+            </div>
+            <div class="col-span-2 sm:col-span-1">
+              <div class="text-xs text-slate-500">房型與停車</div>
+              <div class="text-sm font-bold text-slate-800">${escapeHtml(item.roomsSummary)}</div>
+              <div class="text-xs ${item.parkingStatus === 'danger' ? 'text-rose-700 font-bold' : 'text-slate-600'}">${escapeHtml(item.parking)}</div>
+            </div>
+          </div>
+
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">床位與臥室配置</h4>
+            <ul class="space-y-1 text-sm text-slate-700 list-disc pl-5">
+              ${item.bedDetails.map(d => `<li>${escapeHtml(d)}</li>`).join('')}
+            </ul>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5">
+              <h4 class="text-xs font-bold text-emerald-800 mb-1.5">亮點特色</h4>
+              <ul class="space-y-1 text-xs text-emerald-950 list-disc pl-4">
+                ${item.highlights.map(h => `<li>${escapeHtml(h)}</li>`).join('')}
+              </ul>
+            </div>
+            <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3.5">
+              <h4 class="text-xs font-bold text-amber-800 mb-1.5">缺點與行前注意</h4>
+              <ul class="space-y-1 text-xs text-amber-950 list-disc pl-4">
+                ${item.caveats.map(c => `<li>${escapeHtml(c)}</li>`).join('')}
+              </ul>
+            </div>
+          </div>
+
+          ${voters.length > 0 ? `
+            <div class="flex items-center gap-1.5 flex-wrap pt-1">
+              <span class="text-xs font-semibold text-slate-500">已投給這間的同伴：</span>
+              ${voters.map(n => `<span class="px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800 text-xs font-semibold">${escapeHtml(n)}</span>`).join('')}
+            </div>
+          ` : ''}
+
+          <div class="flex flex-col sm:flex-row gap-2.5 pt-2 border-t border-slate-200">
+            <button type="button" data-action="modal-toggle-vote" data-id="${item.id}"
+                    class="flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold transition ${
+                      isSelected ? 'bg-teal-600 hover:bg-teal-700 text-white' : 'bg-slate-900 hover:bg-slate-800 text-white'
+                    }">
+              ${isSelected ? '✓ 已選中（點擊取消選擇）' : '選擇這間加入我的投票'}
+            </button>
+            <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-semibold">
+              <span>前往 Airbnb 查看</span>
+            </a>
+          </div>
+        </div>
+      `;
+      document.getElementById('detailModal').classList.remove('hidden');
+      document.getElementById('closeDetailModalBtn').addEventListener('click', closeDetailModal);
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detailModal').classList.add('hidden');
+    }
+
+    // --- Actions ---
+    function toggleDraftChoice(listingId) {
+      const idx = state.draftChoices.indexOf(listingId);
+      if (idx !== -1) {
+        state.draftChoices.splice(idx, 1);
+      } else {
+        if (state.draftChoices.length >= MAX_VOTES_PER_PERSON) {
+          showToast('一人最多投 2 票！請先取消其中一間再改選。', 'warning');
+          return;
+        }
+        state.draftChoices.push(listingId);
+      }
+      renderListingsGrid();
+      renderBallotBar();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function submitVote() {
+      const nameInput = document.getElementById('voterNameInput');
+      const commentInput = document.getElementById('voterCommentInput');
+      const voterName = nameInput.value.trim();
+      const comment = commentInput.value.trim();
+
+      if (!voterName) {
+        showToast('請先輸入你的名字再送出投票！', 'warning');
+        nameInput.focus();
+        return;
+      }
+      if (state.draftChoices.length === 0) {
+        showToast('請至少選擇 1 間房源（最多 2 間）！', 'warning');
+        return;
+      }
+
+      const now = new Date().toISOString();
+      let isUpdate = false;
+
+      if (state.editingVoteId) {
+        const idx = state.votes.findIndex(v => v.id === state.editingVoteId);
+        if (idx !== -1) {
+          state.votes[idx] = {
+            ...state.votes[idx],
+            voterName,
+            choices: [...state.draftChoices],
+            comment,
+            updatedAt: now
+          };
+          isUpdate = true;
+        }
+        state.editingVoteId = null;
+      } else {
+        const sameNameIdx = state.votes.findIndex(v => v.voterName.toLowerCase() === voterName.toLowerCase());
+        if (sameNameIdx !== -1) {
+          state.votes[sameNameIdx] = {
+            ...state.votes[sameNameIdx],
+            voterName,
+            choices: [...state.draftChoices],
+            comment,
+            updatedAt: now
+          };
+          isUpdate = true;
+        } else {
+          state.votes.push({
+            id: 'v_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            voterName,
+            choices: [...state.draftChoices],
+            comment,
+            updatedAt: now
+          });
+        }
+      }
+
+      saveVotesToStorage();
+      const submittedRec = state.votes.find(v => v.voterName.toLowerCase() === voterName.toLowerCase());
+      if (CLOUD_API_URL && submittedRec) {
+        pushCloudAction({ action: 'upsert', vote: submittedRec });
+      }
+      state.draftChoices = [];
+      nameInput.value = '';
+      commentInput.value = '';
+
+      if (typeof confetti === 'function') {
+        confetti({ particleCount: 55, spread: 60, origin: { y: 0.78 } });
+      }
+      showToast(isUpdate ? `已更新 ${voterName} 的投票！` : `感謝 ${voterName}！你的投票已記錄`, 'success');
+      state.activeTab = 'results';
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startEditVoter(voteId) {
+      const rec = state.votes.find(v => v.id === voteId);
+      if (!rec) return;
+      state.editingVoteId = rec.id;
+      state.draftChoices = [...rec.choices];
+      document.getElementById('voterNameInput').value = rec.voterName;
+      document.getElementById('voterCommentInput').value = rec.comment || '';
+      state.activeTab = 'vote';
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast(`已載入 ${rec.voterName} 的選票，修改後點「更新我的投票」`, 'info');
+    }
+
+    function buildLineSummary() {
+      const { counts, votersByListing, totalVotesCast } = getVoteStats();
+      const sorted = [...LISTINGS].sort((a, b) => (counts[b.id] - counts[a.id]) || (b.rating - a.rating));
+      const lines = [
+        '✈️ 成田機場 2027/2/10–2/12（2 晚）住宿投票戰況（一人兩票）',
+        `目前共 ${state.votes.length} 人投票（累計 ${totalVotesCast} 票）：`,
+        ''
+      ];
+      sorted.forEach((l, i) => {
+        const c = counts[l.id] || 0;
+        const who = votersByListing[l.id].length ? `（${votersByListing[l.id].join('、')}）` : '';
+        lines.push(`${i + 1}. #${l.order} ${l.shortTitle} — ${c} 票 ${who}`);
+        lines.push(`   ${l.station}｜${formatTwd(l.priceTwd)}/2晚（約 ${formatTwd(perPersonPrice(l.priceTwd))}/人）｜★${l.rating.toFixed(2)}`);
+      });
+      if (state.votes.length > 0) {
+        lines.push('');
+        lines.push('📋 同步碼（貼回投票頁即可合併）：');
+        lines.push(encodeVotes(state.votes));
+      }
+      return lines.join('\n');
+    }
+
+    // --- Event Listeners ---
+    document.addEventListener('DOMContentLoaded', () => {
+      state.votes = loadVotesFromStorage();
+      loadVotesFromUrlHash();
+      renderAll();
+
+      if (CLOUD_API_URL) {
+        const cloudBtn = document.getElementById('cloudRefreshBtn');
+        cloudBtn.classList.remove('hidden');
+        cloudBtn.addEventListener('click', () => fetchCloudVotes(false));
+        fetchCloudVotes(true);
+        setInterval(() => fetchCloudVotes(true), 20000);
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          renderAll();
+        });
+      });
+
+      document.getElementById('headerShareBtn').addEventListener('click', () => {
+        state.activeTab = 'results';
+        renderAll();
+        document.getElementById('copyShareUrlBtn').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      document.querySelectorAll('.line-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.lineFilter = btn.dataset.line;
+          renderLineButtons();
+          renderListingsGrid();
+          if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+        });
+      });
+
+      document.getElementById('sortSelect').addEventListener('change', e => {
+        state.sortBy = e.target.value;
+        renderListingsGrid();
+        if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+      });
+
+      document.body.addEventListener('click', e => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+
+        if (action === 'toggle-vote' || action === 'remove-draft') {
+          toggleDraftChoice(id);
+        } else if (action === 'detail') {
+          openDetailModal(id);
+        } else if (action === 'modal-toggle-vote') {
+          toggleDraftChoice(id);
+          openDetailModal(id);
+        } else if (action === 'edit-voter') {
+          startEditVoter(btn.dataset.voteId);
+        } else if (action === 'delete-voter') {
+          const rec = state.votes.find(v => v.id === btn.dataset.voteId);
+          if (!rec) return;
+          openConfirmModal(
+            '刪除投票紀錄',
+            `確定要刪除「${rec.voterName}」的投票紀錄嗎？`,
+            () => {
+              state.votes = state.votes.filter(v => v.id !== rec.id);
+              saveVotesToStorage();
+              if (CLOUD_API_URL) {
+                pushCloudAction({ action: 'delete', voterName: rec.voterName });
+              }
+              renderAll();
+              showToast(`已刪除 ${rec.voterName} 的投票`, 'info');
+            }
+          );
+        }
+      });
+
+      document.getElementById('clearSelectionBtn').addEventListener('click', () => {
+        state.draftChoices = [];
+        renderListingsGrid();
+        renderBallotBar();
+        if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+      });
+
+      document.getElementById('cancelEditBtn').addEventListener('click', () => {
+        state.editingVoteId = null;
+        state.draftChoices = [];
+        document.getElementById('voterNameInput').value = '';
+        document.getElementById('voterCommentInput').value = '';
+        renderAll();
+      });
+
+      document.getElementById('submitVoteBtn').addEventListener('click', submitVote);
+
+      document.getElementById('clearAllVotesBtn').addEventListener('click', () => {
+        if (state.votes.length === 0) {
+          showToast('目前已經沒有任何投票紀錄了', 'info');
+          return;
+        }
+        openConfirmModal(
+          '清空全部投票',
+          `確定要清除目前所有 ${state.votes.length} 位同伴的投票紀錄嗎？此動作無法復原。`,
+          () => {
+            state.votes = [];
+            saveVotesToStorage();
+            if (CLOUD_API_URL) {
+              pushCloudAction({ action: 'clear' });
+            }
+            renderAll();
+            showToast('已清空所有投票紀錄', 'info');
+          }
+        );
+      });
+
+      document.getElementById('copyShareUrlBtn').addEventListener('click', () => {
+        const base = window.location.href.split('#')[0];
+        const url = state.votes.length > 0 ? `${base}#votes=${encodeVotes(state.votes)}` : base;
+        copyTextToClipboard(url, '已複製含目前票數的分享連結！');
+      });
+
+      document.getElementById('copyVoteCodeBtn').addEventListener('click', () => {
+        if (state.votes.length === 0) {
+          showToast('目前尚無票數可匯出，請先投票', 'warning');
+          return;
+        }
+        copyTextToClipboard(encodeVotes(state.votes), '已複製投票同步碼！可貼到 LINE 群組讓主揪合併');
+      });
+
+      document.getElementById('copyLineSummaryBtn').addEventListener('click', () => {
+        copyTextToClipboard(buildLineSummary(), '已複製 LINE 戰況摘要！可直接貼上群組');
+      });
+
+      document.getElementById('mergeVotesBtn').addEventListener('click', () => {
+        const inputEl = document.getElementById('importCodeInput');
+        const val = inputEl.value.trim();
+        if (!val) {
+          showToast('請先貼上同伴傳來的同步碼或分享連結', 'warning');
+          return;
+        }
+        try {
+          const decoded = decodeVotes(val);
+          if (decoded.length === 0) {
+            showToast('找不到有效的投票資料，請確認貼上的同步碼完整', 'error');
+            return;
+          }
+          const { added, updated } = mergeVoteRecords(decoded);
+          inputEl.value = '';
+          renderAll();
+          showToast(`合併成功！新增 ${added} 位、更新 ${updated} 位同伴的投票`, 'success');
+        } catch (e) {
+          showToast('同步碼格式無法解析，請確認沒有漏字', 'error');
+        }
+      });
+
+      document.getElementById('detailModal').addEventListener('click', e => {
+        if (e.target.id === 'detailModal') closeDetailModal();
+      });
+      document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirmModal);
+      document.getElementById('confirmModal').addEventListener('click', e => {
+        if (e.target.id === 'confirmModal') closeConfirmModal();
+      });
+      document.getElementById('confirmOkBtn').addEventListener('click', () => {
+        const cb = state.confirmCallback;
+        closeConfirmModal();
+        if (typeof cb === 'function') cb();
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          closeDetailModal();
+          closeConfirmModal();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
