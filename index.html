@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2027 東京春節 7 天 6 夜｜行程表 ＆ 5 人分帳記帳本</title>
+  <title>東京ㄙㄤ桑｜行程表與導航 ＆ 記帳本</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -115,24 +115,57 @@
     .toast-anim {
       animation: toastIn 0.22s ease-out;
     }
+    /* Distinct Indigo/Slate-Blue Theme for Itinerary Page */
+    body.theme-itinerary {
+      background: #EBF1F8;
+    }
+    body.theme-itinerary #app-header {
+      background: #1E2E52;
+    }
+    body.theme-itinerary #brand-badge {
+      background: #D97706;
+    }
+    body.theme-itinerary #btn-brand-home:hover #brand-badge {
+      background: #B45309;
+    }
+    body.theme-itinerary #app-nav {
+      background: rgba(15, 23, 42, 0.45);
+      border-color: rgba(129, 140, 248, 0.35);
+    }
+    body.theme-itinerary .nav-pill-active {
+      color: #1E2E52;
+    }
+    body.theme-itinerary .nav-pill-idle {
+      color: #dbeafe;
+    }
+    body.theme-itinerary #itinerary-tabs-bar {
+      background: #15223D;
+      border-top-color: rgba(129, 140, 248, 0.25);
+    }
+    body.theme-itinerary #btn-next {
+      background: #D97706;
+    }
+    body.theme-itinerary #btn-next:hover {
+      background: #B45309;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
-  <header class="bg-[#184E59] text-white shadow-md sticky top-0 z-[1000]">
+  <header id="app-header" class="bg-[#184E59] text-white shadow-md sticky top-0 z-[1000] transition-colors duration-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
       <button id="btn-brand-home" type="button" class="flex items-center gap-2.5 text-left group focus:outline-none">
-        <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-[#B25634] group-hover:bg-[#994729] font-bold text-sm shadow transition shrink-0">東京</span>
+        <span id="brand-badge" class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-[#B25634] group-hover:bg-[#994729] font-bold text-sm shadow transition shrink-0">東京</span>
         <div>
-          <h1 class="text-sm sm:text-base font-bold tracking-tight leading-tight">2027 東京春節 7 天 6 夜自駕之旅</h1>
-          <p class="text-[11px] text-teal-100/90 hidden sm:block">2/6（初一）～ 2/12（初七）｜我・主任・啓育・靖哲・堉安</p>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">東京ㄙㄤ桑</h1>
+          <p class="text-[11px] text-white/80 hidden sm:block">2027/02/06（初一）～ 02/12（初七）｜7 天 6 夜自駕之旅</p>
         </div>
       </button>
 
       <div class="flex flex-wrap items-center gap-2">
-        <nav aria-label="主選單" class="inline-flex items-center rounded-xl bg-teal-950/45 p-1 border border-teal-700/60 text-xs font-bold gap-1">
+        <nav id="app-nav" aria-label="主選單" class="inline-flex items-center rounded-xl bg-teal-950/45 p-1 border border-teal-700/60 text-xs font-bold gap-1">
           <button id="nav-home" type="button" class="px-3 py-1.5 rounded-lg transition nav-pill-active">首頁</button>
-          <button id="nav-itinerary" type="button" class="px-3 py-1.5 rounded-lg transition nav-pill-idle">行程表</button>
-          <button id="nav-ledger" type="button" class="px-3 py-1.5 rounded-lg transition nav-pill-idle">分帳記帳</button>
+          <button id="nav-itinerary" type="button" class="px-3 py-1.5 rounded-lg transition nav-pill-idle">行程表與導航</button>
+          <button id="nav-ledger" type="button" class="px-3 py-1.5 rounded-lg transition nav-pill-idle">記帳本</button>
         </nav>
 
         <div id="itinerary-header-controls" class="hidden flex items-center gap-2">
@@ -174,41 +207,31 @@
         <p class="text-sm sm:text-base text-teal-50/95 mt-2 max-w-2xl leading-relaxed">
           2027/02/06（初一）～ 2027/02/12（初七）｜7 天 6 夜高雄小港進出，第 1 晚成田飯店＋後 5 晚包棟民宿，全程 5 天自駕 Toyota Noah 8 人座。
         </p>
-        <div class="mt-4 flex flex-wrap items-center gap-2">
-          <span class="text-xs font-semibold text-teal-100 mr-1">同行 5 人：</span>
-          <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-white/20 border border-white/30">我</span>
-          <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-white/20 border border-white/30">主任</span>
-          <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-white/20 border border-white/30">啓育</span>
-          <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-white/20 border border-white/30">靖哲</span>
-          <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-white/20 border border-white/30">堉安</span>
-        </div>
+
       </div>
     </div>
 
     <!-- Two Primary Feature Portal Cards -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-      <!-- Card 1: Itinerary -->
-      <div class="portal-card bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-        <div class="grid grid-cols-3 gap-1 bg-slate-100 h-36">
+      <!-- Card 1: Itinerary (Matched to Indigo-Navy Itinerary Page Theme) -->
+      <div class="portal-card bg-white rounded-3xl border border-indigo-200/90 shadow-sm overflow-hidden flex flex-col">
+        <div class="grid grid-cols-3 gap-1 bg-indigo-50 h-36">
           <img id="home-thumb-1" src="" alt="淺草寺雷門" class="w-full h-full object-cover" />
           <img id="home-thumb-2" src="" alt="鎌倉高校前平交道" class="w-full h-full object-cover" />
           <img id="home-thumb-3" src="" alt="佐原水鄉老街" class="w-full h-full object-cover" />
         </div>
         <div class="p-6 flex-1 flex flex-col">
           <div class="flex items-center justify-between gap-2 mb-2">
-            <span class="text-xs font-extrabold uppercase tracking-wider text-[#184E59] bg-teal-50 border border-teal-200 px-2.5 py-0.5 rounded-full">互動路線地圖</span>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-[#1E2E52] bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-full">互動路線地圖</span>
             <span class="text-xs font-semibold text-slate-500">8 頁投影片・42 個站點</span>
           </div>
-          <h3 class="text-xl font-extrabold text-slate-900">7 天 6 夜行程表與導航</h3>
-          <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
-            完整收錄每日地圖路線、景點實景照、精準日文地址與 Google Maps 一鍵導航連結，支援地形圖與街道圖切換。
-          </p>
-          <div class="mt-4">
-            <p class="text-[11px] font-bold text-slate-400 mb-1.5">快速跳轉天數</p>
+          <h3 class="text-xl font-extrabold text-[#1E2E52]">行程表與導航</h3>
+          <div class="mt-4 flex-1">
+            <p class="text-[11px] font-bold text-indigo-400 mb-1.5">快速跳轉天數</p>
             <div id="home-day-pills" class="flex flex-wrap gap-1.5"></div>
           </div>
-          <div class="mt-5 pt-4 border-t border-slate-100">
-            <button id="btn-enter-itinerary" type="button" class="w-full py-3 px-4 rounded-xl bg-[#184E59] hover:bg-[#123D46] text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
+          <div class="mt-5 pt-4 border-t border-indigo-100">
+            <button id="btn-enter-itinerary" type="button" class="w-full py-3 px-4 rounded-xl bg-[#1E2E52] hover:bg-[#15223D] text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
               <span>進入行程表與地圖</span>
               <span>→</span>
             </button>
@@ -236,20 +259,14 @@
             <span class="text-xs font-extrabold uppercase tracking-wider text-[#B25634] bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">JPY / TWD / USD</span>
             <span id="home-ledger-transfers" class="text-xs font-semibold text-slate-500">目前無待結算轉帳</span>
           </div>
-          <h3 class="text-xl font-extrabold text-slate-900">5 人分帳記帳本</h3>
-          <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
-            隨時記錄誰代墊、使用日圓／台幣／美金、平均或指定金額分攤，自動算出最少次數的「誰要給誰多少錢」轉帳清單。
-          </p>
+          <h3 class="text-xl font-extrabold text-slate-900">記帳本</h3>
           <div id="home-settlement-preview" class="mt-4 bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-xs text-slate-600 space-y-1 flex-1">
             尚未新增消費，點下方按鈕開始記帳或一鍵匯入已訂行程費用。
           </div>
-          <div class="mt-5 pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <button id="btn-enter-ledger" type="button" class="py-3 px-4 rounded-xl bg-[#B25634] hover:bg-[#994729] text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-1.5">
-              <span>進入分帳記帳</span>
+          <div class="mt-5 pt-4 border-t border-slate-100">
+            <button id="btn-enter-ledger" type="button" class="w-full py-3 px-4 rounded-xl bg-[#B25634] hover:bg-[#994729] text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
+              <span>進入記帳本</span>
               <span>→</span>
-            </button>
-            <button id="btn-home-quick-add" type="button" class="py-3 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 text-[#994729] border border-amber-200 font-bold text-sm transition flex items-center justify-center gap-1.5">
-              <span>＋ 立即記一筆</span>
             </button>
           </div>
         </div>
@@ -276,41 +293,41 @@
   <!-- ==================== VIEW 2: ITINERARY ==================== -->
   <main id="view-itinerary" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-      <section class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
-        <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+      <section class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-indigo-200/80 overflow-hidden flex flex-col">
+        <div class="px-4 py-2.5 bg-indigo-50/75 border-b border-indigo-100 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
-            <span id="map-badge-dot" class="w-3 h-3 rounded-full bg-[#184E59]"></span>
-            <span id="map-header-title" class="text-sm font-bold text-slate-800">載入中...</span>
+            <span id="map-badge-dot" class="w-3 h-3 rounded-full bg-[#1E2E52]"></span>
+            <span id="map-header-title" class="text-sm font-bold text-[#1E2E52]">載入中...</span>
           </div>
           <div class="flex items-center gap-2">
-            <span id="map-mode-pill" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-teal-50 text-[#184E59] border border-teal-200"></span>
-            <button id="btn-refocus" type="button" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 shadow-xs transition">重新對焦當頁路線</button>
+            <span id="map-mode-pill" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-100/80 text-indigo-900 border border-indigo-200"></span>
+            <button id="btn-refocus" type="button" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 text-indigo-900 border border-indigo-200 shadow-xs transition">重新對焦當頁路線</button>
           </div>
         </div>
 
         <div class="relative flex-1">
           <div id="route-map"></div>
-          <div id="map-legend" class="absolute bottom-3 left-3 z-[500] bg-white/95 backdrop-blur-sm border border-slate-200 rounded-xl px-3 py-2 shadow-md text-xs space-y-1 max-w-[240px]"></div>
+          <div id="map-legend" class="absolute bottom-3 left-3 z-[500] bg-white/95 backdrop-blur-sm border border-indigo-200 rounded-xl px-3 py-2 shadow-md text-xs space-y-1 max-w-[240px]"></div>
         </div>
       </section>
 
-      <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 flex flex-col overflow-hidden">
-        <div class="p-4 border-b border-slate-200 bg-gradient-to-br from-slate-50 to-white">
+      <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-indigo-200/80 flex flex-col overflow-hidden">
+        <div class="p-4 border-b border-indigo-100 bg-gradient-to-br from-indigo-50/80 via-slate-50 to-white">
           <div class="flex items-center justify-between gap-2 mb-1">
-            <span id="slide-kicker" class="text-xs font-bold uppercase tracking-wider text-[#B25634]"></span>
-            <span id="slide-stay" class="text-xs font-semibold px-2 py-0.5 rounded-md bg-amber-50 text-amber-900 border border-amber-200"></span>
+            <span id="slide-kicker" class="text-xs font-bold uppercase tracking-wider text-[#D97706]"></span>
+            <span id="slide-stay" class="text-xs font-semibold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-900 border border-indigo-200"></span>
           </div>
-          <h2 id="slide-title" class="text-lg font-extrabold text-[#184E59] leading-snug"></h2>
+          <h2 id="slide-title" class="text-lg font-extrabold text-[#1E2E52] leading-snug"></h2>
           <p id="slide-summary" class="text-xs text-slate-600 mt-1.5 leading-relaxed"></p>
         </div>
 
         <div class="p-3 flex-1 overflow-y-auto max-h-[460px] lg:max-h-[470px]">
-          <p class="text-[11px] font-bold text-slate-400 tracking-wider px-1 mb-2">點擊卡片定位地圖・點擊圖片放大・點擊地址直接開啟導航</p>
+          <p class="text-[11px] font-bold text-indigo-400 tracking-wider px-1 mb-2">點擊卡片定位地圖・點擊圖片放大・點擊地址直接開啟導航</p>
           <div id="stop-list" class="space-y-2.5"></div>
         </div>
 
-        <div class="p-3.5 bg-[#FBF5EC] border-t border-amber-200/80">
-          <p class="text-xs font-bold text-[#B25634] mb-0.5" id="slide-tip-title">移動重點</p>
+        <div class="p-3.5 bg-indigo-50/75 border-t border-indigo-200/80">
+          <p class="text-xs font-bold text-[#1E2E52] mb-0.5" id="slide-tip-title">移動重點</p>
           <p class="text-xs text-slate-700 leading-relaxed" id="slide-tip-body"></p>
         </div>
       </aside>
@@ -375,7 +392,7 @@
           <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white/15 text-sm">🏦</span>
           <div>
             <h3 class="text-sm font-extrabold leading-tight">共同公費池</h3>
-            <p class="text-[11px] text-teal-100/90">登記存入的公費總額，沿途付款選「🏦 公費」自動扣款並即時顯示剩餘金額（不計入個人欠款）</p>
+            <p class="text-[11px] text-teal-100/90">登記存入的公費總額，沿途付款選「🏦 公費」會自動扣餘額，實際花費照常平分並計入最終結算</p>
           </div>
         </div>
         <button id="btn-toggle-pool-form" type="button" class="px-3 py-1.5 rounded-lg bg-[#B25634] hover:bg-[#994729] text-white text-xs font-bold shadow-xs transition">
@@ -420,15 +437,16 @@
             <label for="pool-dep-amount" class="block text-[11px] font-bold text-slate-600 mb-1">存入金額 *</label>
             <input id="pool-dep-amount" type="number" step="any" min="0.01" required placeholder="例：200000" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-sm font-bold tabular-nums" />
           </div>
-          <div class="sm:col-span-3">
-            <label for="pool-dep-currency" class="block text-[11px] font-bold text-slate-600 mb-1">幣別</label>
-            <select id="pool-dep-currency" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 text-sm font-bold bg-white">
-              <option value="TWD">TWD 台幣 NT$</option>
-              <option value="JPY">JPY 日圓 ¥</option>
-              <option value="USD">USD 美金 US$</option>
-            </select>
-          </div>
           <div class="sm:col-span-4">
+            <span class="block text-[11px] font-bold text-slate-600 mb-1">幣別</span>
+            <input id="pool-dep-currency" type="hidden" value="TWD" />
+            <div id="pool-dep-currency-pills" class="grid grid-cols-3 gap-1">
+              <button type="button" data-cur="TWD" class="pool-cur-btn py-1.5 px-1.5 rounded-xl text-xs font-extrabold bg-[#184E59] text-white border border-[#184E59] transition">NT$ 台幣</button>
+              <button type="button" data-cur="JPY" class="pool-cur-btn py-1.5 px-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-300 hover:bg-slate-50 transition">¥ 日圓</button>
+              <button type="button" data-cur="USD" class="pool-cur-btn py-1.5 px-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-300 hover:bg-slate-50 transition">US$ 美金</button>
+            </div>
+          </div>
+          <div class="sm:col-span-3">
             <label for="pool-dep-note" class="block text-[11px] font-bold text-slate-600 mb-1">備註（選填）</label>
             <input id="pool-dep-note" type="text" placeholder="例：行前初始公費、旅途中追加公費" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs" />
           </div>
@@ -479,18 +497,19 @@
             <input id="exp-title" type="text" required placeholder="例：淺草炸牛午餐、河口湖加油、ETC 過路費" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#184E59]/30 focus:border-[#184E59]" />
           </div>
 
-          <div class="grid grid-cols-12 gap-2.5">
-            <div class="col-span-7">
+          <div class="space-y-2.5">
+            <div>
               <label for="exp-amount" class="block text-xs font-bold text-slate-700 mb-1">金額 *</label>
               <input id="exp-amount" type="number" step="any" min="0.01" required placeholder="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-[#184E59]/30 focus:border-[#184E59]" />
             </div>
-            <div class="col-span-5">
-              <label for="exp-currency" class="block text-xs font-bold text-slate-700 mb-1">幣別</label>
-              <select id="exp-currency" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-sm font-bold bg-white focus:outline-none focus:ring-2 focus:ring-[#184E59]/30 focus:border-[#184E59]">
-                <option value="JPY">JPY 日圓 ¥</option>
-                <option value="TWD">TWD 台幣 NT$</option>
-                <option value="USD">USD 美金 US$</option>
-              </select>
+            <div>
+              <span class="block text-xs font-bold text-slate-700 mb-1.5">幣別（點擊切換，預設台幣）</span>
+              <input id="exp-currency" type="hidden" value="TWD" />
+              <div id="exp-currency-pills" class="grid grid-cols-3 gap-1.5">
+                <button type="button" data-cur="TWD" class="exp-cur-btn py-2 px-2 rounded-xl text-xs font-extrabold bg-[#184E59] text-white border-2 border-[#184E59] shadow-xs transition">NT$ 台幣</button>
+                <button type="button" data-cur="JPY" class="exp-cur-btn py-2 px-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-300 hover:bg-slate-50 transition">¥ 日圓</button>
+                <button type="button" data-cur="USD" class="exp-cur-btn py-2 px-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-300 hover:bg-slate-50 transition">US$ 美金</button>
+              </div>
             </div>
           </div>
           <p id="exp-twd-preview" class="text-[11px] font-semibold text-teal-700 -mt-2">約合新台幣 NT$ 0</p>
@@ -530,8 +549,8 @@
           </div>
 
           <!-- Notice when 公費 is selected -->
-          <div id="pool-payer-notice" class="hidden rounded-xl bg-teal-50 border border-teal-200 px-3 py-2.5 text-xs text-teal-900 font-semibold leading-relaxed">
-            🏦 <span class="font-extrabold">公費直接扣款模式</span>：本筆金額會直接從上方「公費目前剩餘」扣除，不計入下方個人墊付／轉帳欠款。
+          <div id="pool-payer-notice" class="hidden rounded-xl bg-teal-50 border border-teal-200 px-3 py-2 text-xs text-teal-900 font-semibold leading-relaxed">
+            🏦 <span class="font-extrabold">公費扣款</span>：本筆會從上方「公費目前剩餘」扣除，並依下方分攤比例計入結算。
           </div>
 
           <!-- Split Mode -->
@@ -1566,6 +1585,7 @@
       viewLedgerEl.classList.toggle("hidden", view !== "ledger");
       itinHeaderControlsEl.classList.toggle("hidden", view !== "itinerary");
       itinTabsBarEl.classList.toggle("hidden", view !== "itinerary");
+      document.body.classList.toggle("theme-itinerary", view === "itinerary");
 
       [
         [navHomeBtn, view === "home"],
@@ -1616,7 +1636,6 @@
     navLedgerBtn.addEventListener("click", () => switchView("ledger"));
     document.getElementById("btn-enter-itinerary").addEventListener("click", () => switchView("itinerary"));
     document.getElementById("btn-enter-ledger").addEventListener("click", () => switchView("ledger"));
-    document.getElementById("btn-home-quick-add").addEventListener("click", () => switchView("ledger", { focusTitle: true }));
 
     window.addEventListener("hashchange", () => {
       const h = (window.location.hash || "").replace("#", "");
@@ -1657,7 +1676,7 @@
         SLIDES.forEach((s, idx) => {
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.className = "px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 hover:bg-[#184E59] hover:text-white text-slate-700 transition";
+          btn.className = "px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-50/80 hover:bg-[#1E2E52] hover:text-white text-[#1E2E52] border border-indigo-100 transition";
           btn.textContent = idx === 0 ? "全程總覽" : `Day ${idx}`;
           btn.title = s.tab;
           btn.addEventListener("click", () => switchView("itinerary", { slideIdx: idx }));
@@ -2051,9 +2070,11 @@ function doPost(e) {
         .replace(/"/g, "&quot;");
     }
 
-    // Core Accounting Calculation (Public Pool direct deduction + 5-person personal split conservation)
+    // Core Accounting Calculation (Public Pool balance tracking + Director-advanced 5-person split conservation)
     function computeAccounting() {
+      const POOL_CREDITOR_ID = "主任";
       const personalPaidTWD = Object.fromEntries(MEMBERS.map((m) => [m.id, 0]));
+      const poolSpentCreditTWD = Object.fromEntries(MEMBERS.map((m) => [m.id, 0]));
       const owedTWD = Object.fromEntries(MEMBERS.map((m) => [m.id, 0]));
       const rawTotals = { JPY: 0, TWD: 0, USD: 0 };
       const poolInRaw = { JPY: 0, TWD: 0, USD: 0 };
@@ -2100,32 +2121,39 @@ function doPost(e) {
         categoryTotalsTWD[exp.category] = (categoryTotalsTWD[exp.category] || 0) + amtTWD;
 
         if (exp.payer === POOL_ID) {
-          // Deducts directly from Public Pool balance; does not create personal debt/credit
+          // Deducts from Public Pool balance AND credits actual spent amount to 主任 for final settlement
           poolOutCount += 1;
           poolOutTWD += amtTWD;
           poolOutRaw[exp.currency] = (poolOutRaw[exp.currency] || 0) + exp.amount;
-          return;
-        }
-
-        if (personalPaidTWD[exp.payer] !== undefined) {
+          poolSpentCreditTWD[POOL_CREDITOR_ID] += amtTWD;
+        } else if (personalPaidTWD[exp.payer] !== undefined) {
           personalPaidTWD[exp.payer] += amtTWD;
         }
 
         const splits = exp.splits || {};
-        Object.entries(splits).forEach(([memberId, shareAmt]) => {
-          if (owedTWD[memberId] !== undefined && Number.isFinite(shareAmt)) {
+        const splitEntries = Object.entries(splits).filter(([mid, v]) => owedTWD[mid] !== undefined && Number.isFinite(v) && v > 0);
+        if (splitEntries.length > 0) {
+          splitEntries.forEach(([memberId, shareAmt]) => {
             owedTWD[memberId] += toTWD(shareAmt, exp.currency);
-          }
-        });
+          });
+        } else if (exp.payer === POOL_ID) {
+          // Fallback for any legacy pool expense with empty splits: split equally across all 5 members
+          const eachTWD = amtTWD / MEMBERS.length;
+          MEMBERS.forEach((m) => {
+            owedTWD[m.id] += eachTWD;
+          });
+        }
       });
 
       const poolRemainingTWD = poolInTWD - poolOutTWD;
 
       const balances = MEMBERS.map((m) => {
-        const paid = personalPaidTWD[m.id];
+        const personalPaid = personalPaidTWD[m.id];
+        const poolUsedPaid = poolSpentCreditTWD[m.id];
+        const paid = personalPaid + poolUsedPaid;
         const owed = owedTWD[m.id];
         const net = paid - owed; // >0 should receive, <0 should pay
-        return { id: m.id, name: m.name, color: m.color, personalPaid: paid, paid, owed, net };
+        return { id: m.id, name: m.name, color: m.color, personalPaid, poolUsedPaid, paid, owed, net };
       });
 
       const debtors = [];
@@ -2269,12 +2297,12 @@ function doPost(e) {
         sharesBox.appendChild(row);
       });
 
-      // Toggle Public Pool notice vs Personal Split panels
+      // Show Public Pool hint when 公費 is selected (keep split options visible so members still split!)
       const isPoolPayer = formState.payer === POOL_ID;
       const poolNoticeEl = document.getElementById("pool-payer-notice");
       const splitWrapEl = document.getElementById("split-section-wrapper");
       if (poolNoticeEl) poolNoticeEl.classList.toggle("hidden", !isPoolPayer);
-      if (splitWrapEl) splitWrapEl.classList.toggle("hidden", isPoolPayer);
+      if (splitWrapEl) splitWrapEl.classList.remove("hidden");
 
       // Toggle split mode panels
       document.getElementById("split-panel-equal").classList.toggle("hidden", formState.splitMode !== "equal");
@@ -2343,7 +2371,7 @@ function doPost(e) {
       formState.shareValues = Object.fromEntries(MEMBERS.map((m) => [m.id, 1]));
 
       document.getElementById("expense-form").reset();
-      document.getElementById("exp-currency").value = "JPY";
+      setExpCurrency("TWD", false);
       document.getElementById("form-heading").textContent = "＋ 新增一筆消費";
       document.getElementById("btn-submit-expense").textContent = "＋ 加入帳本並重算分帳";
       document.getElementById("btn-cancel-edit").classList.add("hidden");
@@ -2377,7 +2405,7 @@ function doPost(e) {
 
       document.getElementById("exp-title").value = exp.title;
       document.getElementById("exp-amount").value = exp.amount;
-      document.getElementById("exp-currency").value = exp.currency;
+      setExpCurrency(exp.currency, false);
       document.getElementById("exp-day").value = exp.day;
       document.getElementById("exp-category").value = exp.category;
       document.getElementById("exp-note").value = exp.note || "";
@@ -2400,21 +2428,17 @@ function doPost(e) {
         acc.transfers.length > 0 ? `待結算 ${acc.transfers.length} 筆轉帳` : "目前無待結算轉帳";
 
       const prevEl = document.getElementById("home-settlement-preview");
-      if (acc.expenseCount === 0) {
-        prevEl.innerHTML = `<p class="text-slate-500">尚未新增消費，點下方按鈕開始記帳，或進入帳本一鍵匯入已訂行程費用。</p>`;
+      const poolRow = acc.poolInTWD > 0
+        ? `<div class="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-slate-200/80"><span class="font-bold text-[#184E59]">🏦 公費目前剩餘</span><span class="font-extrabold tabular-nums ${acc.poolRemainingTWD < -0.5 ? "text-rose-600" : "text-emerald-700"}">${acc.poolRemainingTWD < -0.5 ? "-" + fmtDisplay(Math.abs(acc.poolRemainingTWD)) : fmtDisplay(acc.poolRemainingTWD)}</span></div>`
+        : "";
+      if (acc.expenseCount === 0 && acc.poolInTWD === 0) {
+        prevEl.innerHTML = `<p class="text-slate-500">尚未新增消費，點下方按鈕開始記帳，或進入記帳本匯入 20 萬公費與已訂費用。</p>`;
       } else if (acc.transfers.length === 0) {
-        prevEl.innerHTML = `<p class="font-bold text-emerald-700">🎉 目前 5 人帳目已完全結清！</p>`;
+        prevEl.innerHTML = poolRow + `<p class="font-bold text-emerald-700">🎉 目前帳目已全部結清！</p>`;
       } else {
         prevEl.innerHTML =
-          `<p class="text-[11px] font-bold text-slate-400 mb-1">最新結算建議</p>` +
-          acc.transfers
-            .slice(0, 3)
-            .map(
-              (t) =>
-                `<div class="flex items-center justify-between gap-2"><span><strong>${t.from}</strong> ➔ <strong>${t.to}</strong></span><span class="font-extrabold text-[#B25634] tabular-nums">${fmtDisplay(t.amountTWD)}</span></div>`
-            )
-            .join("") +
-          (acc.transfers.length > 3 ? `<p class="text-[11px] text-slate-400">...尚有 ${acc.transfers.length - 3} 筆轉帳</p>` : "");
+          poolRow +
+          `<div class="flex items-center justify-between gap-2"><span class="text-slate-600">待結算轉帳</span><span class="font-extrabold text-[#B25634] tabular-nums">共 ${acc.transfers.length} 筆（進入記帳本查看）</span></div>`;
       }
     }
 
@@ -2608,7 +2632,7 @@ function doPost(e) {
                   <span class="w-7 h-7 rounded-full text-white text-xs font-extrabold flex items-center justify-center shrink-0" style="background:${b.color};">${b.name.slice(0, 1)}</span>
                   <div>
                     <p class="text-sm font-extrabold text-slate-900 leading-tight">${b.name}</p>
-                    <p class="text-[11px] text-slate-500 tabular-nums">個人墊付 ${fmtDisplay(b.paid)}｜個人應攤 ${fmtDisplay(b.owed)}</p>
+                    <p class="text-[11px] text-slate-500 tabular-nums">${b.poolUsedPaid > 0 ? `個人墊付 ${fmtDisplay(b.personalPaid)} + 公費已支 ${fmtDisplay(b.poolUsedPaid)}` : `已墊付 ${fmtDisplay(b.paid)}`}｜應分攤 ${fmtDisplay(b.owed)}</p>
                   </div>
                 </div>
                 <span class="px-2.5 py-1 rounded-lg border text-xs font-extrabold tabular-nums ${badgeClass}">${statusLabel}</span>
@@ -2709,14 +2733,12 @@ function doPost(e) {
         const catMeta = CATEGORIES[exp.category] || CATEGORIES["其他"];
         const payerM = MEMBER_MAP[exp.payer] || MEMBERS[0];
         const amtTWD = toTWD(exp.amount, exp.currency);
+        const splitEntries = Object.entries(exp.splits || {}).filter(([, v]) => v > 0);
         const splitDesc = exp.isPoolDeposit
           ? "存入公費池（後續選「🏦 公費」將從餘額扣除）"
-          : exp.payer === POOL_ID
-          ? "由公費池直接扣款（不計入個人分帳）"
-          : Object.entries(exp.splits || {})
-              .filter(([, v]) => v > 0)
-              .map(([mid, v]) => `${mid} ${fmtCurrency(v, exp.currency)}`)
-              .join("・");
+          : splitEntries.length > 0
+          ? splitEntries.map(([mid, v]) => `${mid} ${fmtCurrency(v, exp.currency)}`).join("・")
+          : "全員 5 人平均分攤";
 
         const card = document.createElement("div");
         card.className = exp.isSettlement
@@ -2738,7 +2760,7 @@ function doPost(e) {
                 <span class="text-[11px] font-bold px-2 py-0.5 rounded-md text-white" style="background:${payerM.color};">${payerBadgeLabel}</span>
               </div>
               <p class="text-sm font-extrabold text-slate-900 leading-snug">${escapeHtml(exp.title)}</p>
-              <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">${exp.isPoolDeposit || exp.payer === POOL_ID ? escapeHtml(splitDesc) : `分攤：${escapeHtml(splitDesc)}`}</p>
+              <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">${exp.isPoolDeposit ? escapeHtml(splitDesc) : `分攤：${escapeHtml(splitDesc)}`}</p>
               ${exp.note ? `<p class="text-[11px] text-slate-500 mt-0.5">備註：${escapeHtml(exp.note)}</p>` : ""}
             </div>
             <div class="text-right shrink-0">
@@ -2797,9 +2819,7 @@ function doPost(e) {
       const splits = {};
       let sharesPayload = null;
 
-      if (formState.payer === POOL_ID) {
-        // Paid from Public Pool: deducts directly from pool balance without personal splits
-      } else if (formState.splitMode === "equal") {
+      if (formState.splitMode === "equal") {
         if (formState.equalMembers.length === 0) {
           showToast("請至少選擇 1 位分攤成員", "error");
           return;
@@ -2897,9 +2917,23 @@ function doPost(e) {
 
     document.getElementById("btn-cancel-edit").addEventListener("click", resetExpenseForm);
     document.getElementById("exp-amount").addEventListener("input", updateFormLivePreview);
-    document.getElementById("exp-currency").addEventListener("change", () => {
-      renderFormMemberControls();
-      updateFormLivePreview();
+    function setExpCurrency(cur, triggerRender = true) {
+      const val = ["TWD", "JPY", "USD"].includes(cur) ? cur : "TWD";
+      document.getElementById("exp-currency").value = val;
+      document.querySelectorAll(".exp-cur-btn").forEach((btn) => {
+        const active = btn.dataset.cur === val;
+        btn.className = active
+          ? "exp-cur-btn py-2 px-2 rounded-xl text-xs font-extrabold bg-[#184E59] text-white border-2 border-[#184E59] shadow-xs transition"
+          : "exp-cur-btn py-2 px-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-300 hover:bg-slate-50 transition";
+      });
+      if (triggerRender) {
+        renderFormMemberControls();
+        updateFormLivePreview();
+      }
+    }
+
+    document.querySelectorAll(".exp-cur-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setExpCurrency(btn.dataset.cur, true));
     });
 
     // Filter listeners
@@ -3080,9 +3114,11 @@ function doPost(e) {
       ];
 
       let added = 0;
+      const allIds = MEMBERS.map((m) => m.id);
       presets.forEach((p) => {
         const exists = ledgerState.expenses.some((e) => e.presetKey === p.presetKey);
         if (!exists) {
+          const each = p.amount / allIds.length;
           ledgerState.expenses.push({
             id: (p.isPoolDeposit ? "pool_" : "exp_") + p.presetKey + "_" + Date.now(),
             presetKey: p.presetKey,
@@ -3093,7 +3129,7 @@ function doPost(e) {
             category: p.category,
             payer: p.payer,
             splitMode: "equal",
-            splits: {},
+            splits: p.isPoolDeposit ? {} : Object.fromEntries(allIds.map((id) => [id, each])),
             note: p.note,
             isPoolDeposit: Boolean(p.isPoolDeposit),
             isSettlement: false,
@@ -3235,7 +3271,20 @@ function doPost(e) {
     });
 
     poolDepAmountEl.addEventListener("input", updatePoolDepositPreview);
-    poolDepCurrencyEl.addEventListener("change", updatePoolDepositPreview);
+    function setPoolDepCurrency(cur) {
+      const val = ["TWD", "JPY", "USD"].includes(cur) ? cur : "TWD";
+      poolDepCurrencyEl.value = val;
+      document.querySelectorAll(".pool-cur-btn").forEach((btn) => {
+        const active = btn.dataset.cur === val;
+        btn.className = active
+          ? "pool-cur-btn py-1.5 px-1.5 rounded-xl text-xs font-extrabold bg-[#184E59] text-white border border-[#184E59] transition"
+          : "pool-cur-btn py-1.5 px-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-300 hover:bg-slate-50 transition";
+      });
+      updatePoolDepositPreview();
+    }
+    document.querySelectorAll(".pool-cur-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setPoolDepCurrency(btn.dataset.cur));
+    });
 
     poolFormEl.addEventListener("submit", (e) => {
       e.preventDefault();
