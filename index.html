@@ -150,6 +150,77 @@
     body.theme-itinerary #btn-next:hover {
       background: #B45309;
     }
+    /* Distinct Warm Terracotta-Orange Theme for Ledger Page (Matches Home Ledger Card) */
+    body.theme-ledger {
+      background: #FAF3ED;
+    }
+    body.theme-ledger #app-header {
+      background: #B25634;
+    }
+    body.theme-ledger #brand-badge {
+      background: #8C3D22;
+    }
+    body.theme-ledger #btn-brand-home:hover #brand-badge {
+      background: #73301A;
+    }
+    body.theme-ledger #app-nav {
+      background: rgba(140, 61, 34, 0.55);
+      border-color: rgba(254, 215, 170, 0.35);
+    }
+    body.theme-ledger .nav-pill-active {
+      color: #B25634;
+    }
+    body.theme-ledger .nav-pill-idle {
+      color: #ffedd5;
+    }
+    body.theme-ledger #view-ledger h2.text-\[\#184E59\],
+    body.theme-ledger #view-ledger h3.text-\[\#184E59\],
+    body.theme-ledger #view-ledger p.text-\[\#184E59\],
+    body.theme-ledger #view-ledger button.text-\[\#184E59\] {
+      color: #B25634;
+    }
+    body.theme-ledger #view-ledger .bg-\[\#184E59\] {
+      background-color: #B25634;
+    }
+    body.theme-ledger #view-ledger .hover\:bg-\[\#123D46\]:hover {
+      background-color: #994729;
+    }
+    body.theme-ledger #view-ledger .border-\[\#184E59\] {
+      border-color: #B25634;
+    }
+    body.theme-ledger #view-ledger .from-\[\#184E59\] {
+      --tw-gradient-from: #B25634 var(--tw-gradient-from-position);
+      --tw-gradient-to: rgb(178 86 52 / 0) var(--tw-gradient-to-position);
+      --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+    }
+    body.theme-ledger #view-ledger .to-\[\#1E606E\] {
+      --tw-gradient-to: #8C3D22 var(--tw-gradient-to-position);
+    }
+    body.theme-ledger #view-ledger .border-teal-200 {
+      border-color: #FDBA74;
+    }
+    body.theme-ledger #view-ledger .bg-teal-50\/35 {
+      background-color: rgba(255, 247, 237, 0.7);
+    }
+    body.theme-ledger #view-ledger .bg-teal-50 {
+      background-color: #FFF7ED;
+    }
+    body.theme-ledger #view-ledger .text-teal-900 {
+      color: #7C2D12;
+    }
+    body.theme-ledger #view-ledger .text-teal-700 {
+      color: #9A3412;
+    }
+    body.theme-ledger #view-ledger .text-teal-100\/90 {
+      color: rgba(255, 237, 213, 0.92);
+    }
+    body.theme-ledger #btn-toggle-pool-form {
+      background-color: #ffffff;
+      color: #B25634;
+    }
+    body.theme-ledger #btn-toggle-pool-form:hover {
+      background-color: #FFF7ED;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -163,13 +234,7 @@
         </div>
       </button>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <nav id="app-nav" aria-label="主選單" class="inline-flex items-center rounded-xl bg-teal-950/45 p-1 border border-teal-700/60 text-xs font-bold gap-1">
-          <button id="nav-home" type="button" class="px-3 py-1.5 rounded-lg transition nav-pill-active">首頁</button>
-          <button id="nav-itinerary" type="button" class="px-3 py-1.5 rounded-lg transition nav-pill-idle">行程表與導航</button>
-          <button id="nav-ledger" type="button" class="px-3 py-1.5 rounded-lg transition nav-pill-idle">記帳本</button>
-        </nav>
-
+      <div class="flex flex-wrap items-center justify-end gap-2">
         <div id="itinerary-header-controls" class="hidden flex items-center gap-2">
           <div class="hidden md:inline-flex rounded-lg bg-teal-900/60 p-0.5 border border-teal-700/60 text-xs">
             <button id="btn-layer-topo" type="button" class="px-2.5 py-1.5 rounded-md font-semibold bg-white text-[#184E59] shadow-sm transition">地形路線圖</button>
@@ -181,6 +246,12 @@
             <button id="btn-next" type="button" aria-label="下一頁投影片" class="px-2 py-1.5 rounded-lg bg-[#B25634] hover:bg-[#994729] text-xs font-semibold shadow-sm transition disabled:opacity-40 disabled:cursor-not-allowed">下一頁 →</button>
           </div>
         </div>
+
+        <nav id="app-nav" aria-label="主選單" class="inline-flex items-center rounded-xl bg-teal-950/45 p-1 border border-teal-700/60 text-xs font-bold gap-1">
+          <button id="nav-home" type="button" class="px-3 py-1.5 rounded-lg transition nav-pill-active">首頁</button>
+          <button id="nav-itinerary" type="button" class="px-3 py-1.5 rounded-lg transition nav-pill-idle">行程表與導航</button>
+          <button id="nav-ledger" type="button" class="px-3 py-1.5 rounded-lg transition nav-pill-idle">記帳本</button>
+        </nav>
       </div>
     </div>
 
@@ -1593,6 +1664,7 @@
       itinHeaderControlsEl.classList.toggle("hidden", view !== "itinerary");
       itinTabsBarEl.classList.toggle("hidden", view !== "itinerary");
       document.body.classList.toggle("theme-itinerary", view === "itinerary");
+      document.body.classList.toggle("theme-ledger", view === "ledger");
 
       [
         [navHomeBtn, view === "home"],
