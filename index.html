@@ -341,7 +341,7 @@
           <button id="btn-disp-twd" type="button" class="px-2.5 py-1.5 rounded-md bg-[#184E59] text-white shadow-xs transition">TWD 結算</button>
           <button id="btn-disp-jpy" type="button" class="px-2.5 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition">JPY 結算</button>
         </div>
-        <button id="btn-import-preset" type="button" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-[#994729] border border-amber-200 text-xs font-bold transition">匯入已訂行程費用</button>
+        <button id="btn-import-preset" type="button" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-[#994729] border border-amber-200 text-xs font-bold transition">匯入 20 萬公費與已訂費用</button>
         <button id="btn-export-csv" type="button" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-semibold transition">匯出 CSV</button>
         <button id="btn-export-json" type="button" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-semibold transition">備份 JSON</button>
         <button id="btn-import-json" type="button" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-semibold transition">匯入 JSON</button>
@@ -374,62 +374,69 @@
         <div class="flex items-center gap-2">
           <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white/15 text-sm">🏦</span>
           <div>
-            <h3 class="text-sm font-extrabold leading-tight">共同公費池（公積金管理）</h3>
-            <p class="text-[11px] text-teal-100/90">成員先繳公費入池，付款人選「🏦 公費」會自動扣款，結算時剩餘或透支一併算清</p>
+            <h3 class="text-sm font-extrabold leading-tight">共同公費池</h3>
+            <p class="text-[11px] text-teal-100/90">登記存入的公費總額，沿途付款選「🏦 公費」自動扣款並即時顯示剩餘金額（不計入個人欠款）</p>
           </div>
         </div>
         <button id="btn-toggle-pool-form" type="button" class="px-3 py-1.5 rounded-lg bg-[#B25634] hover:bg-[#994729] text-white text-xs font-bold shadow-xs transition">
-          ＋ 繳交公費入池
+          ＋ 存入公費
         </button>
       </div>
 
-      <div class="p-4 grid grid-cols-1 sm:grid-cols-3 gap-3 bg-teal-50/35">
-        <div class="bg-white rounded-xl border border-slate-200/80 px-3.5 py-2.5">
-          <p class="text-[11px] font-bold text-slate-500">已收公費總額</p>
-          <p id="pool-in-total" class="text-lg font-extrabold text-[#184E59] tabular-nums mt-0.5">NT$ 0</p>
-          <p id="pool-in-sub" class="text-[11px] text-slate-400 truncate">尚無繳交紀錄</p>
+      <div class="p-4 space-y-3 bg-teal-50/35">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="bg-white rounded-xl border border-slate-200/80 px-3.5 py-2.5">
+            <p class="text-[11px] font-bold text-slate-500">公費已存入</p>
+            <p id="pool-in-total" class="text-lg font-extrabold text-[#184E59] tabular-nums mt-0.5">NT$ 0</p>
+            <p id="pool-in-sub" class="text-[11px] text-slate-400 truncate">尚無存入紀錄</p>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200/80 px-3.5 py-2.5">
+            <p class="text-[11px] font-bold text-slate-500">公費已支出</p>
+            <p id="pool-out-total" class="text-lg font-extrabold text-slate-800 tabular-nums mt-0.5">NT$ 0</p>
+            <p id="pool-out-sub" class="text-[11px] text-slate-400 truncate">0 筆公費支出</p>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200/80 px-3.5 py-2.5">
+            <p class="text-[11px] font-bold text-slate-500">公費目前剩餘（已存 − 已花）</p>
+            <p id="pool-balance-total" class="text-lg font-extrabold text-emerald-700 tabular-nums mt-0.5">NT$ 0</p>
+            <p id="pool-balance-sub" class="text-[11px] text-slate-500">點右上角「＋ 存入公費」或匯入 20 萬公費</p>
+          </div>
         </div>
-        <div class="bg-white rounded-xl border border-slate-200/80 px-3.5 py-2.5">
-          <p class="text-[11px] font-bold text-slate-500">公費已支出</p>
-          <p id="pool-out-total" class="text-lg font-extrabold text-slate-800 tabular-nums mt-0.5">NT$ 0</p>
-          <p id="pool-out-sub" class="text-[11px] text-slate-400 truncate">0 筆公費支出</p>
-        </div>
-        <div class="bg-white rounded-xl border border-slate-200/80 px-3.5 py-2.5">
-          <p class="text-[11px] font-bold text-slate-500">公費目前餘額</p>
-          <p id="pool-balance-total" class="text-lg font-extrabold text-emerald-700 tabular-nums mt-0.5">NT$ 0</p>
-          <p id="pool-balance-sub" class="text-[11px] text-slate-500">結算時剩餘將退還／抵銷個人墊付</p>
+        <div id="pool-progress-wrap" class="hidden bg-white rounded-xl border border-slate-200/80 px-3.5 py-2">
+          <div class="flex items-center justify-between text-[11px] font-bold mb-1">
+            <span id="pool-progress-label" class="text-slate-600">公費使用進度 0%</span>
+            <span id="pool-progress-right" class="text-emerald-700 tabular-nums">剩餘 100%</span>
+          </div>
+          <div class="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+            <div id="pool-progress-bar" class="h-full rounded-full bg-[#184E59] transition-all duration-300" style="width:0%;"></div>
+          </div>
         </div>
       </div>
 
-      <!-- Collapsible Quick Pool Deposit Form -->
+      <!-- Collapsible Quick Pool Deposit Form (No member names needed) -->
       <form id="pool-deposit-form" class="hidden border-t border-teal-100 bg-white p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <p class="text-xs font-extrabold text-[#184E59]">💰 紀錄成員繳交公費（每人繳交金額）</p>
-          <button id="btn-pool-select-all" type="button" class="text-[11px] font-bold text-[#184E59] hover:underline">全選 5 人</button>
-        </div>
-        <div id="pool-members-box" class="grid grid-cols-5 gap-1.5"></div>
+        <p class="text-xs font-extrabold text-[#184E59]">💰 存入共同公費</p>
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
           <div class="sm:col-span-3">
-            <label for="pool-dep-amount" class="block text-[11px] font-bold text-slate-600 mb-1">每人繳交金額 *</label>
-            <input id="pool-dep-amount" type="number" step="any" min="0.01" required placeholder="例：20000" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-sm font-bold tabular-nums" />
+            <label for="pool-dep-amount" class="block text-[11px] font-bold text-slate-600 mb-1">存入金額 *</label>
+            <input id="pool-dep-amount" type="number" step="any" min="0.01" required placeholder="例：200000" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-sm font-bold tabular-nums" />
           </div>
           <div class="sm:col-span-3">
             <label for="pool-dep-currency" class="block text-[11px] font-bold text-slate-600 mb-1">幣別</label>
             <select id="pool-dep-currency" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 text-sm font-bold bg-white">
-              <option value="JPY">JPY 日圓 ¥</option>
               <option value="TWD">TWD 台幣 NT$</option>
+              <option value="JPY">JPY 日圓 ¥</option>
               <option value="USD">USD 美金 US$</option>
             </select>
           </div>
           <div class="sm:col-span-4">
             <label for="pool-dep-note" class="block text-[11px] font-bold text-slate-600 mb-1">備註（選填）</label>
-            <input id="pool-dep-note" type="text" placeholder="例：機場領日圓公費、第一批公費" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs" />
+            <input id="pool-dep-note" type="text" placeholder="例：行前初始公費、旅途中追加公費" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs" />
           </div>
           <div class="sm:col-span-2">
             <button type="submit" class="w-full py-2 px-3 rounded-xl bg-[#184E59] hover:bg-[#123D46] text-white text-xs font-bold shadow-xs transition">存入公費</button>
           </div>
         </div>
-        <p id="pool-dep-preview" class="text-[11px] font-semibold text-teal-700">勾選 5 人，本次共存入公費池 ¥0（約 NT$ 0）</p>
+        <p id="pool-dep-preview" class="text-[11px] font-semibold text-teal-700">本次將存入公費池 NT$ 0，後續選「🏦 公費」消費將直接從餘額扣除</p>
       </form>
     </div>
 
@@ -518,12 +525,17 @@
 
           <!-- Payer Selection -->
           <div>
-            <span class="block text-xs font-bold text-slate-700 mb-1.5">誰先付款（個人墊付 或 共同公費）*</span>
+            <span class="block text-xs font-bold text-slate-700 mb-1.5">付款方式（🏦 公費扣款 或 個人墊付）*</span>
             <div id="payer-selector" class="grid grid-cols-3 sm:grid-cols-6 gap-1.5"></div>
           </div>
 
+          <!-- Notice when 公費 is selected -->
+          <div id="pool-payer-notice" class="hidden rounded-xl bg-teal-50 border border-teal-200 px-3 py-2.5 text-xs text-teal-900 font-semibold leading-relaxed">
+            🏦 <span class="font-extrabold">公費直接扣款模式</span>：本筆金額會直接從上方「公費目前剩餘」扣除，不計入下方個人墊付／轉帳欠款。
+          </div>
+
           <!-- Split Mode -->
-          <div class="pt-1 border-t border-slate-100">
+          <div id="split-section-wrapper" class="pt-1 border-t border-slate-100">
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-bold text-slate-700">分攤方式</span>
               <div id="split-mode-tabs" class="inline-flex rounded-lg bg-slate-100 p-0.5 text-[11px] font-bold">
@@ -1724,7 +1736,7 @@
       light: "bg-teal-50 text-teal-800 border-teal-300"
     };
     const MEMBER_MAP = Object.fromEntries([...MEMBERS, POOL_ENTITY].map((m) => [m.id, m]));
-    const PAYER_OPTIONS = [...MEMBERS, POOL_ENTITY];
+    const PAYER_OPTIONS = [POOL_ENTITY, ...MEMBERS];
 
     const CATEGORIES = {
       "餐飲": { icon: "🍽️", color: "#D97706" },
@@ -1968,7 +1980,7 @@ function doPost(e) {
 
     let formState = {
       editingId: null,
-      payer: "我",
+      payer: POOL_ID,
       splitMode: "equal",
       equalMembers: MEMBERS.map((m) => m.id),
       exactValues: Object.fromEntries(MEMBERS.map((m) => [m.id, ""])),
@@ -2039,10 +2051,9 @@ function doPost(e) {
         .replace(/"/g, "&quot;");
     }
 
-    // Core Accounting Calculation (Strict TWD conservation including Shared Pool)
+    // Core Accounting Calculation (Public Pool direct deduction + 5-person personal split conservation)
     function computeAccounting() {
       const personalPaidTWD = Object.fromEntries(MEMBERS.map((m) => [m.id, 0]));
-      const poolContribTWD = Object.fromEntries(MEMBERS.map((m) => [m.id, 0]));
       const owedTWD = Object.fromEntries(MEMBERS.map((m) => [m.id, 0]));
       const rawTotals = { JPY: 0, TWD: 0, USD: 0 };
       const poolInRaw = { JPY: 0, TWD: 0, USD: 0 };
@@ -2056,8 +2067,6 @@ function doPost(e) {
       let poolOutCount = 0;
       let poolInTWD = 0;
       let poolOutTWD = 0;
-      let poolSettledOutTWD = 0;
-      let poolSettledInTWD = 0;
 
       ledgerState.expenses.forEach((exp) => {
         const amtTWD = toTWD(exp.amount, exp.currency);
@@ -2066,46 +2075,39 @@ function doPost(e) {
           poolDepositCount += 1;
           poolInTWD += amtTWD;
           poolInRaw[exp.currency] = (poolInRaw[exp.currency] || 0) + exp.amount;
-          const contribs = exp.contributors || {};
-          Object.entries(contribs).forEach(([mid, amt]) => {
-            if (poolContribTWD[mid] !== undefined && Number.isFinite(amt)) {
-              poolContribTWD[mid] += toTWD(amt, exp.currency);
-            }
-          });
           return;
         }
 
         if (exp.isSettlement) {
           settlementCount += 1;
-          if (exp.payer === POOL_ID) {
-            poolSettledOutTWD += amtTWD;
-          } else if (personalPaidTWD[exp.payer] !== undefined) {
+          if (personalPaidTWD[exp.payer] !== undefined) {
             personalPaidTWD[exp.payer] += amtTWD;
           }
           const splits = exp.splits || {};
           Object.entries(splits).forEach(([targetId, shareAmt]) => {
             if (!Number.isFinite(shareAmt)) return;
-            const sTWD = toTWD(shareAmt, exp.currency);
-            if (targetId === POOL_ID) {
-              poolSettledInTWD += sTWD;
-            } else if (owedTWD[targetId] !== undefined) {
-              owedTWD[targetId] += sTWD;
+            if (owedTWD[targetId] !== undefined) {
+              owedTWD[targetId] += toTWD(shareAmt, exp.currency);
             }
           });
           return;
         }
 
-        // Regular expense (paid by a member OR by Shared Pool)
+        // Regular expense (either paid from Public Pool OR paid personally by a member)
         expenseCount += 1;
         totalExpenseTWD += amtTWD;
         rawTotals[exp.currency] = (rawTotals[exp.currency] || 0) + exp.amount;
         categoryTotalsTWD[exp.category] = (categoryTotalsTWD[exp.category] || 0) + amtTWD;
 
         if (exp.payer === POOL_ID) {
+          // Deducts directly from Public Pool balance; does not create personal debt/credit
           poolOutCount += 1;
           poolOutTWD += amtTWD;
           poolOutRaw[exp.currency] = (poolOutRaw[exp.currency] || 0) + exp.amount;
-        } else if (personalPaidTWD[exp.payer] !== undefined) {
+          return;
+        }
+
+        if (personalPaidTWD[exp.payer] !== undefined) {
           personalPaidTWD[exp.payer] += amtTWD;
         }
 
@@ -2117,31 +2119,21 @@ function doPost(e) {
         });
       });
 
-      // Pool remaining cash on hand = deposits + settled-in - pool expenses - settled-out
-      const poolRemainingTWD = (poolInTWD + poolSettledInTWD) - (poolOutTWD + poolSettledOutTWD);
+      const poolRemainingTWD = poolInTWD - poolOutTWD;
 
       const balances = MEMBERS.map((m) => {
-        const personalPaid = personalPaidTWD[m.id];
-        const poolContrib = poolContribTWD[m.id];
-        const paid = personalPaid + poolContrib;
+        const paid = personalPaidTWD[m.id];
         const owed = owedTWD[m.id];
         const net = paid - owed; // >0 should receive, <0 should pay
-        return { id: m.id, name: m.name, color: m.color, personalPaid, poolContrib, paid, owed, net };
+        return { id: m.id, name: m.name, color: m.color, personalPaid: paid, paid, owed, net };
       });
 
-      // Include Shared Pool as a balancing node: remaining cash R means pool owes R back to members (net = -R)
       const debtors = [];
       const creditors = [];
       balances.forEach((b) => {
         if (b.net < -0.5) debtors.push({ id: b.id, amount: -b.net });
         else if (b.net > 0.5) creditors.push({ id: b.id, amount: b.net });
       });
-
-      if (poolRemainingTWD > 0.5) {
-        debtors.push({ id: POOL_ID, amount: poolRemainingTWD });
-      } else if (poolRemainingTWD < -0.5) {
-        creditors.push({ id: POOL_ID, amount: -poolRemainingTWD });
-      }
 
       debtors.sort((a, b) => b.amount - a.amount);
       creditors.sort((a, b) => b.amount - a.amount);
@@ -2277,6 +2269,13 @@ function doPost(e) {
         sharesBox.appendChild(row);
       });
 
+      // Toggle Public Pool notice vs Personal Split panels
+      const isPoolPayer = formState.payer === POOL_ID;
+      const poolNoticeEl = document.getElementById("pool-payer-notice");
+      const splitWrapEl = document.getElementById("split-section-wrapper");
+      if (poolNoticeEl) poolNoticeEl.classList.toggle("hidden", !isPoolPayer);
+      if (splitWrapEl) splitWrapEl.classList.toggle("hidden", isPoolPayer);
+
       // Toggle split mode panels
       document.getElementById("split-panel-equal").classList.toggle("hidden", formState.splitMode !== "equal");
       document.getElementById("split-panel-exact").classList.toggle("hidden", formState.splitMode !== "exact");
@@ -2337,7 +2336,7 @@ function doPost(e) {
 
     function resetExpenseForm() {
       formState.editingId = null;
-      formState.payer = "我";
+      formState.payer = POOL_ID;
       formState.splitMode = "equal";
       formState.equalMembers = MEMBERS.map((m) => m.id);
       formState.exactValues = Object.fromEntries(MEMBERS.map((m) => [m.id, ""]));
@@ -2458,34 +2457,66 @@ function doPost(e) {
       // Shared Pool Summary Stats
       document.getElementById("pool-in-total").textContent = fmtDisplay(acc.poolInTWD);
       const poolInParts = [];
-      if (acc.poolInRaw.JPY > 0) poolInParts.push(fmtCurrency(acc.poolInRaw.JPY, "JPY"));
       if (acc.poolInRaw.TWD > 0) poolInParts.push(fmtCurrency(acc.poolInRaw.TWD, "TWD"));
+      if (acc.poolInRaw.JPY > 0) poolInParts.push(fmtCurrency(acc.poolInRaw.JPY, "JPY"));
       if (acc.poolInRaw.USD > 0) poolInParts.push(fmtCurrency(acc.poolInRaw.USD, "USD"));
-      document.getElementById("pool-in-sub").textContent = poolInParts.length ? poolInParts.join(" + ") : "尚無繳交紀錄";
+      document.getElementById("pool-in-sub").textContent = poolInParts.length
+        ? `${acc.poolDepositCount} 筆存入（${poolInParts.join(" + ")}）`
+        : "尚無存入紀錄";
 
       document.getElementById("pool-out-total").textContent = fmtDisplay(acc.poolOutTWD);
       const poolOutParts = [];
-      if (acc.poolOutRaw.JPY > 0) poolOutParts.push(fmtCurrency(acc.poolOutRaw.JPY, "JPY"));
       if (acc.poolOutRaw.TWD > 0) poolOutParts.push(fmtCurrency(acc.poolOutRaw.TWD, "TWD"));
+      if (acc.poolOutRaw.JPY > 0) poolOutParts.push(fmtCurrency(acc.poolOutRaw.JPY, "JPY"));
       if (acc.poolOutRaw.USD > 0) poolOutParts.push(fmtCurrency(acc.poolOutRaw.USD, "USD"));
       document.getElementById("pool-out-sub").textContent = acc.poolOutCount > 0
-        ? `${acc.poolOutCount} 筆（${poolOutParts.join(" + ")}）`
+        ? `${acc.poolOutCount} 筆公費支出（${poolOutParts.join(" + ")}）`
         : "0 筆公費支出";
 
       const poolBalEl = document.getElementById("pool-balance-total");
       const poolBalSubEl = document.getElementById("pool-balance-sub");
-      if (acc.poolRemainingTWD < -0.5) {
+      if (acc.poolInTWD === 0 && acc.poolOutTWD === 0) {
+        poolBalEl.className = "text-lg font-extrabold text-slate-700 tabular-nums mt-0.5";
+        poolBalEl.textContent = fmtDisplay(0);
+        poolBalSubEl.textContent = "點右上角「＋ 存入公費」或按「匯入 20 萬公費與已訂費用」";
+      } else if (acc.poolRemainingTWD < -0.5) {
         poolBalEl.className = "text-lg font-extrabold text-rose-600 tabular-nums mt-0.5";
         poolBalEl.textContent = `-${fmtDisplay(Math.abs(acc.poolRemainingTWD))}`;
-        poolBalSubEl.textContent = "⚠️ 公費已透支，下方結算已自動計算補繳金額";
+        poolBalSubEl.textContent = `⚠️ 公費已超支約 ${fmtSecondary(Math.abs(acc.poolRemainingTWD))}，請再存入公費或改用個人墊付`;
       } else if (acc.poolRemainingTWD > 0.5) {
         poolBalEl.className = "text-lg font-extrabold text-emerald-700 tabular-nums mt-0.5";
         poolBalEl.textContent = fmtDisplay(acc.poolRemainingTWD);
-        poolBalSubEl.textContent = `剩餘約 ${fmtSecondary(acc.poolRemainingTWD)}，結算時將退還／抵銷墊付`;
+        poolBalSubEl.textContent = `剩餘約 ${fmtSecondary(acc.poolRemainingTWD)} 可繼續扣除沿途消費`;
       } else {
         poolBalEl.className = "text-lg font-extrabold text-slate-700 tabular-nums mt-0.5";
         poolBalEl.textContent = fmtDisplay(0);
-        poolBalSubEl.textContent = "公費池目前已歸零";
+        poolBalSubEl.textContent = "公費已剛好用完";
+      }
+
+      // Pool Progress Bar
+      const progWrap = document.getElementById("pool-progress-wrap");
+      if (acc.poolInTWD > 0) {
+        progWrap.classList.remove("hidden");
+        const usedPct = Math.round((acc.poolOutTWD / acc.poolInTWD) * 100);
+        const clampedPct = Math.min(100, Math.max(0, usedPct));
+        const remPct = Math.max(0, 100 - usedPct);
+        const barEl = document.getElementById("pool-progress-bar");
+        const lblEl = document.getElementById("pool-progress-label");
+        const rgtEl = document.getElementById("pool-progress-right");
+        barEl.style.width = `${clampedPct}%`;
+        if (acc.poolRemainingTWD < -0.5) {
+          barEl.className = "h-full rounded-full bg-rose-500 transition-all duration-300";
+          lblEl.textContent = `公費已使用 ${usedPct}%（已超支）`;
+          rgtEl.className = "text-rose-600 tabular-nums";
+          rgtEl.textContent = `超支 -${fmtDisplay(Math.abs(acc.poolRemainingTWD))}`;
+        } else {
+          barEl.className = usedPct >= 80 ? "h-full rounded-full bg-amber-500 transition-all duration-300" : "h-full rounded-full bg-[#184E59] transition-all duration-300";
+          lblEl.textContent = `公費已使用 ${usedPct}%（${fmtDisplay(acc.poolOutTWD)} / ${fmtDisplay(acc.poolInTWD)}）`;
+          rgtEl.className = "text-emerald-700 tabular-nums";
+          rgtEl.textContent = `剩餘 ${remPct}%（${fmtDisplay(acc.poolRemainingTWD)}）`;
+        }
+      } else {
+        progWrap.classList.add("hidden");
       }
 
       // Card A: Settlement Transfers
@@ -2577,7 +2608,7 @@ function doPost(e) {
                   <span class="w-7 h-7 rounded-full text-white text-xs font-extrabold flex items-center justify-center shrink-0" style="background:${b.color};">${b.name.slice(0, 1)}</span>
                   <div>
                     <p class="text-sm font-extrabold text-slate-900 leading-tight">${b.name}</p>
-                    <p class="text-[11px] text-slate-500 tabular-nums">${b.poolContrib > 0 ? `墊付 ${fmtDisplay(b.personalPaid)} + 公費 ${fmtDisplay(b.poolContrib)}` : `已墊付 ${fmtDisplay(b.paid)}`}｜應分攤 ${fmtDisplay(b.owed)}</p>
+                    <p class="text-[11px] text-slate-500 tabular-nums">個人墊付 ${fmtDisplay(b.paid)}｜個人應攤 ${fmtDisplay(b.owed)}</p>
                   </div>
                 </div>
                 <span class="px-2.5 py-1 rounded-lg border text-xs font-extrabold tabular-nums ${badgeClass}">${statusLabel}</span>
@@ -2592,15 +2623,15 @@ function doPost(e) {
 
       if (acc.poolInTWD > 0 || acc.poolOutTWD > 0) {
         const pBadge = acc.poolRemainingTWD > 0.5
-          ? "text-teal-800 bg-teal-50 border-teal-200"
+          ? "text-emerald-800 bg-emerald-50 border-emerald-200"
           : acc.poolRemainingTWD < -0.5
           ? "text-rose-700 bg-rose-50 border-rose-200"
           : "text-slate-600 bg-slate-100 border-slate-200";
         const pLabel = acc.poolRemainingTWD > 0.5
           ? `剩餘 ${fmtDisplay(acc.poolRemainingTWD)}`
           : acc.poolRemainingTWD < -0.5
-          ? `透支 -${fmtDisplay(Math.abs(acc.poolRemainingTWD))}`
-          : "已歸零";
+          ? `超支 -${fmtDisplay(Math.abs(acc.poolRemainingTWD))}`
+          : "已用完";
         balEl.innerHTML += `
           <div class="p-3 rounded-xl border border-teal-200 bg-teal-50/40">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -2608,7 +2639,7 @@ function doPost(e) {
                 <span class="w-7 h-7 rounded-full text-white text-xs font-extrabold flex items-center justify-center shrink-0" style="background:${POOL_ENTITY.color};">公</span>
                 <div>
                   <p class="text-sm font-extrabold text-[#184E59] leading-tight">🏦 共同公費池</p>
-                  <p class="text-[11px] text-slate-600 tabular-nums">已收公費 ${fmtDisplay(acc.poolInTWD)}｜公費已付 ${fmtDisplay(acc.poolOutTWD)}</p>
+                  <p class="text-[11px] text-slate-600 tabular-nums">已存入 ${fmtDisplay(acc.poolInTWD)}｜已支出 ${fmtDisplay(acc.poolOutTWD)}</p>
                 </div>
               </div>
               <span class="px-2.5 py-1 rounded-lg border text-xs font-extrabold tabular-nums ${pBadge}">${pLabel}</span>
@@ -2679,10 +2710,9 @@ function doPost(e) {
         const payerM = MEMBER_MAP[exp.payer] || MEMBERS[0];
         const amtTWD = toTWD(exp.amount, exp.currency);
         const splitDesc = exp.isPoolDeposit
-          ? Object.entries(exp.contributors || {})
-              .filter(([, v]) => v > 0)
-              .map(([mid, v]) => `${mid} ${fmtCurrency(v, exp.currency)}`)
-              .join("・")
+          ? "存入公費池（後續選「🏦 公費」將從餘額扣除）"
+          : exp.payer === POOL_ID
+          ? "由公費池直接扣款（不計入個人分帳）"
           : Object.entries(exp.splits || {})
               .filter(([, v]) => v > 0)
               .map(([mid, v]) => `${mid} ${fmtCurrency(v, exp.currency)}`)
@@ -2708,7 +2738,7 @@ function doPost(e) {
                 <span class="text-[11px] font-bold px-2 py-0.5 rounded-md text-white" style="background:${payerM.color};">${payerBadgeLabel}</span>
               </div>
               <p class="text-sm font-extrabold text-slate-900 leading-snug">${escapeHtml(exp.title)}</p>
-              <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">${exp.isPoolDeposit ? "繳交成員" : "分攤"}：${escapeHtml(splitDesc)}</p>
+              <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">${exp.isPoolDeposit || exp.payer === POOL_ID ? escapeHtml(splitDesc) : `分攤：${escapeHtml(splitDesc)}`}</p>
               ${exp.note ? `<p class="text-[11px] text-slate-500 mt-0.5">備註：${escapeHtml(exp.note)}</p>` : ""}
             </div>
             <div class="text-right shrink-0">
@@ -2767,7 +2797,9 @@ function doPost(e) {
       const splits = {};
       let sharesPayload = null;
 
-      if (formState.splitMode === "equal") {
+      if (formState.payer === POOL_ID) {
+        // Paid from Public Pool: deducts directly from pool balance without personal splits
+      } else if (formState.splitMode === "equal") {
         if (formState.equalMembers.length === 0) {
           showToast("請至少選擇 1 位分攤成員", "error");
           return;
@@ -2963,7 +2995,7 @@ function doPost(e) {
         `總花費：${fmtDisplay(acc.totalExpenseTWD)}（共 ${acc.expenseCount} 筆，平均每人 ${fmtDisplay(acc.totalExpenseTWD / MEMBERS.length)}）`
       ];
       if (acc.poolInTWD > 0 || acc.poolOutTWD > 0) {
-        lines.push(`共同公費池：已收 ${fmtDisplay(acc.poolInTWD)}｜已支 ${fmtDisplay(acc.poolOutTWD)}｜餘額 ${fmtDisplay(acc.poolRemainingTWD)}`);
+        lines.push(`共同公費池：已存入 ${fmtDisplay(acc.poolInTWD)}｜已支出 ${fmtDisplay(acc.poolOutTWD)}｜目前剩餘 ${fmtDisplay(acc.poolRemainingTWD)}`);
       }
       lines.push("", "【每人收支】");
       acc.balances.forEach((b) => {
@@ -2981,9 +3013,30 @@ function doPost(e) {
       copyTextToClipboard(lines.join("\n"));
     });
 
-    // Import Confirmed Trip Bookings Preset
+    // Import Confirmed Trip Bookings Preset (200k Public Pool + Confirmed Lodging & Car Rental)
     document.getElementById("btn-import-preset").addEventListener("click", () => {
       const presets = [
+        {
+          presetKey: "preset_pool_init_200k",
+          title: "初始公費存入（行前預撥）",
+          amount: 200000,
+          currency: "TWD",
+          day: "行前預訂",
+          category: "繳交公費",
+          payer: POOL_ID,
+          isPoolDeposit: true,
+          note: "行前預撥公費 NT$200,000，供機票、住宿、租車與沿途公費支出扣款"
+        },
+        {
+          presetKey: "preset_hedistar_n1",
+          title: "第 1 晚 成田 Hedistar 飯店（3 間雙人房）",
+          amount: 5050,
+          currency: "TWD",
+          day: "Day 1 (2/6)",
+          category: "住宿",
+          payer: POOL_ID,
+          note: "Trip.com 2 筆訂單合計 NT$5,050（3,424 + 1,626）"
+        },
         {
           presetKey: "preset_fuji_airbnb",
           title: "第 2 晚 富士吉田包棟 Airbnb（Host Aya）",
@@ -2991,8 +3044,8 @@ function doPost(e) {
           currency: "TWD",
           day: "Day 2 (2/7)",
           category: "住宿",
-          payer: "我",
-          note: "2/7 入住 1 晚，預訂金額 NT$7,895.99（可點編輯修改付款人）"
+          payer: POOL_ID,
+          note: "2/7 入住 1 晚，預訂金額 NT$7,895.99"
         },
         {
           presetKey: "preset_tokyo_airbnb",
@@ -3001,8 +3054,8 @@ function doPost(e) {
           currency: "TWD",
           day: "Day 3 (2/8)",
           category: "住宿",
-          payer: "我",
-          note: "2/8–2/10 入住 2 晚，預訂金額 NT$11,375.26（可點編輯修改付款人）"
+          payer: POOL_ID,
+          note: "2/8–2/10 入住 2 晚，預訂金額 NT$11,375.26"
         },
         {
           presetKey: "preset_car_prepay",
@@ -3011,7 +3064,7 @@ function doPost(e) {
           currency: "TWD",
           day: "Day 2 (2/7)",
           category: "交通",
-          payer: "我",
+          payer: POOL_ID,
           note: "2/7 10:00–2/12 08:30 五日租車＋高級保障線上預付"
         },
         {
@@ -3021,19 +3074,17 @@ function doPost(e) {
           currency: "USD",
           day: "Day 2 (2/7)",
           category: "交通",
-          payer: "我",
+          payer: POOL_ID,
           note: "門市現場支付 US$80（雪胎 US$12/日＋ETC US$4/日）"
         }
       ];
 
       let added = 0;
-      const allIds = MEMBERS.map((m) => m.id);
       presets.forEach((p) => {
         const exists = ledgerState.expenses.some((e) => e.presetKey === p.presetKey);
         if (!exists) {
-          const each = p.amount / allIds.length;
           ledgerState.expenses.push({
-            id: "exp_" + p.presetKey + "_" + Date.now(),
+            id: (p.isPoolDeposit ? "pool_" : "exp_") + p.presetKey + "_" + Date.now(),
             presetKey: p.presetKey,
             title: p.title,
             amount: p.amount,
@@ -3042,8 +3093,9 @@ function doPost(e) {
             category: p.category,
             payer: p.payer,
             splitMode: "equal",
-            splits: Object.fromEntries(allIds.map((id) => [id, each])),
+            splits: {},
             note: p.note,
+            isPoolDeposit: Boolean(p.isPoolDeposit),
             isSettlement: false,
             createdAt: Date.now()
           });
@@ -3052,11 +3104,11 @@ function doPost(e) {
       });
 
       if (added === 0) {
-        showToast("已訂行程費用先前已匯入過囉！", "info");
+        showToast("20 萬公費與已訂行程費用先前已匯入過囉！", "info");
       } else {
         saveLedgerState();
         renderLedgerAll();
-        showToast(`已匯入 ${added} 筆已確認的住宿與租車費用`, "success");
+        showToast(`已匯入 ${added} 筆（含 20 萬公費與已確認住宿／租車）`, "success");
         pushToCloud({ action: "replaceAll", expenses: ledgerState.expenses, rates: ledgerState.rates });
       }
     });
@@ -3153,69 +3205,33 @@ function doPost(e) {
     });
 
     // =========================================================================
-    // SHARED POOL DEPOSIT FORM CONTROLLER
+    // SHARED POOL DEPOSIT FORM CONTROLLER (Simple Deposit, No Member Names)
     // =========================================================================
-    let poolSelectedMembers = MEMBERS.map((m) => m.id);
     const poolFormEl = document.getElementById("pool-deposit-form");
     const poolToggleBtn = document.getElementById("btn-toggle-pool-form");
     const poolDepAmountEl = document.getElementById("pool-dep-amount");
     const poolDepCurrencyEl = document.getElementById("pool-dep-currency");
     const poolDepNoteEl = document.getElementById("pool-dep-note");
 
-    function renderPoolDepositControls() {
-      const box = document.getElementById("pool-members-box");
-      box.innerHTML = "";
-      MEMBERS.forEach((m) => {
-        const checked = poolSelectedMembers.includes(m.id);
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = checked
-          ? "py-1.5 px-1 rounded-xl text-xs font-extrabold bg-teal-50 text-[#184E59] border-2 border-[#184E59] transition"
-          : "py-1.5 px-1 rounded-xl text-xs font-semibold bg-slate-50 text-slate-400 border border-slate-200 line-through transition";
-        btn.textContent = (checked ? "✓ " : "") + m.name;
-        btn.addEventListener("click", () => {
-          if (poolSelectedMembers.includes(m.id)) {
-            if (poolSelectedMembers.length > 1) {
-              poolSelectedMembers = poolSelectedMembers.filter((id) => id !== m.id);
-            } else {
-              showToast("至少須選擇 1 位繳交成員", "error");
-              return;
-            }
-          } else {
-            poolSelectedMembers.push(m.id);
-          }
-          renderPoolDepositControls();
-          updatePoolDepositPreview();
-        });
-        box.appendChild(btn);
-      });
-    }
-
     function updatePoolDepositPreview() {
-      const per = parseFloat(poolDepAmountEl.value) || 0;
+      const amt = parseFloat(poolDepAmountEl.value) || 0;
       const cur = poolDepCurrencyEl.value;
-      const total = per * poolSelectedMembers.length;
-      const totalTWD = toTWD(total, cur);
+      const twdVal = toTWD(amt, cur);
+      const secondary = cur === "TWD"
+        ? `（約 ${fmtCurrency(fromTWD(twdVal, "JPY"), "JPY")}）`
+        : `（約 ${fmtCurrency(twdVal, "TWD")}）`;
       document.getElementById("pool-dep-preview").textContent =
-        `已勾選 ${poolSelectedMembers.length} 人，本次共存入公費池 ${fmtCurrency(total, cur)}` +
-        (cur !== "TWD" ? `（約 ${fmtCurrency(totalTWD, "TWD")}）` : "");
+        `本次將存入公費池 ${fmtCurrency(amt, cur)}${amt > 0 ? secondary : ""}，後續選「🏦 公費」消費將直接從餘額扣除`;
     }
 
     poolToggleBtn.addEventListener("click", () => {
       const isHidden = poolFormEl.classList.contains("hidden");
       poolFormEl.classList.toggle("hidden", !isHidden);
-      poolToggleBtn.textContent = isHidden ? "收起繳交表單" : "＋ 繳交公費入池";
+      poolToggleBtn.textContent = isHidden ? "收起存入表單" : "＋ 存入公費";
       if (isHidden) {
-        renderPoolDepositControls();
         updatePoolDepositPreview();
         poolDepAmountEl.focus();
       }
-    });
-
-    document.getElementById("btn-pool-select-all").addEventListener("click", () => {
-      poolSelectedMembers = MEMBERS.map((m) => m.id);
-      renderPoolDepositControls();
-      updatePoolDepositPreview();
     });
 
     poolDepAmountEl.addEventListener("input", updatePoolDepositPreview);
@@ -3223,25 +3239,21 @@ function doPost(e) {
 
     poolFormEl.addEventListener("submit", (e) => {
       e.preventDefault();
-      const perAmt = parseFloat(poolDepAmountEl.value);
+      const amt = parseFloat(poolDepAmountEl.value);
       const cur = poolDepCurrencyEl.value;
       const note = poolDepNoteEl.value.trim();
-      if (!Number.isFinite(perAmt) || perAmt <= 0) {
-        showToast("請輸入大於 0 的每人繳交金額", "error");
+      if (!Number.isFinite(amt) || amt <= 0) {
+        showToast("請輸入大於 0 的存入金額", "error");
         return;
       }
-      const totalAmt = perAmt * poolSelectedMembers.length;
-      const contributors = Object.fromEntries(poolSelectedMembers.map((id) => [id, perAmt]));
-      const labelWho = poolSelectedMembers.length === MEMBERS.length ? "全員 5 人" : poolSelectedMembers.join("、");
       const poolRec = {
         id: "pool_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-        title: `繳交共同公費（${labelWho} 各 ${fmtCurrency(perAmt, cur)}）`,
-        amount: totalAmt,
+        title: note ? `存入公費（${note}）` : `存入共同公費 ${fmtCurrency(amt, cur)}`,
+        amount: amt,
         currency: cur,
         day: "行前預訂",
         category: "繳交公費",
         payer: POOL_ID,
-        contributors,
         splits: {},
         note,
         isPoolDeposit: true,
@@ -3254,9 +3266,9 @@ function doPost(e) {
       poolDepAmountEl.value = "";
       poolDepNoteEl.value = "";
       poolFormEl.classList.add("hidden");
-      poolToggleBtn.textContent = "＋ 繳交公費入池";
+      poolToggleBtn.textContent = "＋ 存入公費";
       renderLedgerAll();
-      showToast(`已存入公費池 ${fmtCurrency(totalAmt, cur)}`, "success");
+      showToast(`已存入公費 ${fmtCurrency(amt, cur)}`, "success");
     });
 
     // =========================================================================
