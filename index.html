@@ -330,7 +330,11 @@
           <h2 class="text-lg font-extrabold text-[#184E59]">5 人分帳記帳本</h2>
           <div id="ledger-member-pills" class="flex flex-wrap items-center gap-1.5"></div>
         </div>
-        <p class="text-xs text-slate-500 mt-1">所有資料自動儲存在本機瀏覽器，支援多幣別換算、平均／指定金額／比例分攤與 LINE 結算文字複製。</p>
+        <div class="flex flex-wrap items-center gap-2 mt-1.5">
+          <span id="cloud-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200">⚪ 本機模式（未連接試算表）</span>
+          <button id="btn-cloud-sync-now" type="button" class="hidden text-[11px] font-bold text-[#184E59] hover:underline">🔄 立即同步最新帳目</button>
+          <button id="btn-open-cloud-modal" type="button" class="text-[11px] font-bold text-[#B25634] hover:underline">☁️ 設定 Google 試算表同步</button>
+        </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200 text-xs font-bold">
@@ -671,6 +675,45 @@
       <div class="mt-5 flex items-center justify-end gap-2">
         <button id="confirm-cancel" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">取消</button>
         <button id="confirm-ok" type="button" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-xs transition">確定執行</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cloud Sync Modal (Google Sheets + Apps Script) -->
+  <div id="cloud-modal" class="fixed inset-0 z-[2100] hidden items-center justify-center bg-slate-900/65 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-labelledby="cloud-modal-title">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200 max-h-[90vh] flex flex-col">
+      <div class="bg-[#184E59] text-white px-5 py-3.5 flex items-center justify-between">
+        <div>
+          <h3 id="cloud-modal-title" class="text-base font-extrabold">☁️ Google 試算表雲端同步設定</h3>
+          <p class="text-[11px] text-teal-100">綁定後 5 人跨手機、電腦打開同一個網址都會即時同步</p>
+        </div>
+        <button id="cloud-modal-close" type="button" aria-label="關閉雲端設定" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold text-sm flex items-center justify-center">✕</button>
+      </div>
+      <div class="p-5 space-y-4 overflow-y-auto text-xs">
+        <div>
+          <label for="cloud-url-input" class="block font-bold text-slate-700 mb-1">Google Apps Script 網頁應用程式網址（/exec）</label>
+          <input id="cloud-url-input" type="url" placeholder="https://script.google.com/macros/s/xxxxx/exec" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#184E59]/30 focus:border-[#184E59]" />
+          <p class="text-[11px] text-slate-500 mt-1">部署好後貼上網址即可生效；若想讓所有旅伴免設定直接同步，也可將網址貼進程式碼中的 <code class="px-1 py-0.5 bg-slate-100 rounded">DEFAULT_CLOUD_SYNC_URL</code> 再推上 GitHub。</p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-save-cloud-url" type="button" class="px-3.5 py-2 rounded-xl bg-[#184E59] hover:bg-[#123D46] text-white font-bold transition">儲存並立即連線同步</button>
+          <button id="btn-push-local-to-cloud" type="button" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-[#994729] border border-amber-200 font-bold transition">將本機現有帳目上傳覆蓋雲端</button>
+          <button id="btn-clear-cloud-url" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold transition">解除綁定</button>
+        </div>
+
+        <div class="pt-3 border-t border-slate-200 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <p class="font-extrabold text-slate-800">📋 Google Apps Script 程式碼（Code.gs）</p>
+            <button id="btn-copy-gas-code" type="button" class="px-2.5 py-1 rounded-lg bg-[#B25634] hover:bg-[#994729] text-white font-bold text-[11px] transition">一鍵複製程式碼</button>
+          </div>
+          <ol class="list-decimal pl-4 space-y-1 text-[11px] text-slate-600 leading-relaxed">
+            <li>新建一份 Google 試算表，點上方選單「擴充功能 → Apps Script」。</li>
+            <li>點右上「一鍵複製程式碼」，全選覆蓋貼到 <code class="bg-slate-100 px-1 rounded">Code.gs</code> 並按存檔。</li>
+            <li>點右上「部署 → 新增部署作業 → 類型選『網頁應用程式』」，執行身分選「我」，誰可以存取選「<strong>所有人</strong>」。</li>
+            <li>複製產生的 <code class="bg-slate-100 px-1 rounded">https://script.google.com/macros/s/.../exec</code> 網址貼回上方即可！</li>
+          </ol>
+        </div>
       </div>
     </div>
   </div>
@@ -1698,6 +1741,224 @@
     const CURRENCY_SYMBOLS = { JPY: "¥", TWD: "NT$", USD: "US$" };
     const DEFAULT_RATES = { JPY: 0.215, TWD: 1, USD: 32.5 };
     const STORAGE_KEY = "tokyo_2027_split_ledger_v1";
+    const CLOUD_URL_STORAGE_KEY = "tokyo_2027_cloud_sync_url_v1";
+    // 若要讓全體旅伴打開 GitHub Pages 免設定自動同步，可將 Apps Script 部署網址貼於下方引號內：
+    const DEFAULT_CLOUD_SYNC_URL = "";
+
+    let cloudSyncUrl = "";
+    let cloudSyncStatus = "local"; // local | syncing | synced | error
+    let lastSyncedTimeStr = "";
+
+    const GAS_CODE_TEMPLATE = `// 2027 東京春節 5 人分帳記帳本 - Google Sheets 同步後端 (Code.gs)
+const EXPENSE_SHEET = "Expenses";
+const CONFIG_SHEET = "Config";
+
+function getSheets_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let expSheet = ss.getSheetByName(EXPENSE_SHEET);
+  if (!expSheet) {
+    expSheet = ss.insertSheet(EXPENSE_SHEET);
+    expSheet.appendRow(["id", "day", "category", "title", "payer", "currency", "amount", "note", "type", "createdAt", "payloadJson"]);
+    expSheet.setFrozenRows(1);
+  }
+  let cfgSheet = ss.getSheetByName(CONFIG_SHEET);
+  if (!cfgSheet) {
+    cfgSheet = ss.insertSheet(CONFIG_SHEET);
+    cfgSheet.appendRow(["key", "value"]);
+    cfgSheet.appendRow(["JPY", 0.215]);
+    cfgSheet.appendRow(["USD", 32.5]);
+  }
+  return { expSheet, cfgSheet };
+}
+
+function readAll_() {
+  const { expSheet, cfgSheet } = getSheets_();
+  const cfgRows = cfgSheet.getDataRange().getValues();
+  const rates = { JPY: 0.215, TWD: 1, USD: 32.5 };
+  for (let i = 1; i < cfgRows.length; i++) {
+    const k = String(cfgRows[i][0] || "").trim();
+    const v = Number(cfgRows[i][1]);
+    if ((k === "JPY" || k === "USD") && v > 0) rates[k] = v;
+  }
+  const expRows = expSheet.getDataRange().getValues();
+  const expenses = [];
+  for (let i = 1; i < expRows.length; i++) {
+    const raw = expRows[i][10];
+    if (!raw) continue;
+    try {
+      expenses.push(JSON.parse(raw));
+    } catch (err) {}
+  }
+  expenses.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  return { ok: true, rates, expenses, updatedAt: Date.now() };
+}
+
+function jsonOut_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  try {
+    return jsonOut_(readAll_());
+  } catch (err) {
+    return jsonOut_({ ok: false, error: String(err) });
+  }
+}
+
+function toRow_(exp) {
+  const typ = exp.isPoolDeposit ? "繳交公費" : exp.isSettlement ? "結算還款" : "消費";
+  return [
+    exp.id, exp.day || "", exp.category || "", exp.title || "",
+    exp.payer || "", exp.currency || "TWD", Number(exp.amount) || 0,
+    exp.note || "", typ, exp.createdAt || Date.now(), JSON.stringify(exp)
+  ];
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const body = JSON.parse(e.postData.contents || "{}");
+    const { expSheet, cfgSheet } = getSheets_();
+    const action = body.action;
+
+    if (action === "upsert" && body.expense && body.expense.id) {
+      const vals = expSheet.getDataRange().getValues();
+      const rowData = toRow_(body.expense);
+      let foundRow = -1;
+      for (let i = 1; i < vals.length; i++) {
+        if (String(vals[i][0]) === String(body.expense.id)) { foundRow = i + 1; break; }
+      }
+      if (foundRow > 0) expSheet.getRange(foundRow, 1, 1, rowData.length).setValues([rowData]);
+      else expSheet.appendRow(rowData);
+    } else if (action === "delete" && body.id) {
+      const vals = expSheet.getDataRange().getValues();
+      for (let i = vals.length - 1; i >= 1; i--) {
+        if (String(vals[i][0]) === String(body.id)) { expSheet.deleteRow(i + 1); break; }
+      }
+    } else if (action === "setRates" && body.rates) {
+      cfgSheet.clearContents();
+      cfgSheet.appendRow(["key", "value"]);
+      cfgSheet.appendRow(["JPY", Number(body.rates.JPY) || 0.215]);
+      cfgSheet.appendRow(["USD", Number(body.rates.USD) || 32.5]);
+    } else if (action === "replaceAll") {
+      expSheet.clearContents();
+      expSheet.appendRow(["id", "day", "category", "title", "payer", "currency", "amount", "note", "type", "createdAt", "payloadJson"]);
+      const list = Array.isArray(body.expenses) ? body.expenses : [];
+      if (list.length > 0) {
+        const rows = list.map(toRow_);
+        expSheet.getRange(2, 1, rows.length, rows[0].length).setValues(rows);
+      }
+      if (body.rates) {
+        cfgSheet.clearContents();
+        cfgSheet.appendRow(["key", "value"]);
+        cfgSheet.appendRow(["JPY", Number(body.rates.JPY) || 0.215]);
+        cfgSheet.appendRow(["USD", Number(body.rates.USD) || 32.5]);
+      }
+    }
+    return jsonOut_(readAll_());
+  } catch (err) {
+    return jsonOut_({ ok: false, error: String(err) });
+  } finally {
+    lock.releaseLock();
+  }
+}`;
+
+    function loadCloudUrl() {
+      try {
+        const saved = localStorage.getItem(CLOUD_URL_STORAGE_KEY);
+        if (saved && saved.trim()) {
+          cloudSyncUrl = saved.trim();
+          return;
+        }
+      } catch (err) {}
+      cloudSyncUrl = DEFAULT_CLOUD_SYNC_URL.trim();
+    }
+
+    function updateCloudStatusUI() {
+      const pill = document.getElementById("cloud-status-pill");
+      const syncBtn = document.getElementById("btn-cloud-sync-now");
+      if (!pill) return;
+      if (!cloudSyncUrl) {
+        pill.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200";
+        pill.textContent = "⚪ 本機模式（僅存此裝置）";
+        if (syncBtn) syncBtn.classList.add("hidden");
+        return;
+      }
+      if (syncBtn) syncBtn.classList.remove("hidden");
+      if (cloudSyncStatus === "syncing") {
+        pill.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200";
+        pill.textContent = "🔄 雲端同步中...";
+      } else if (cloudSyncStatus === "synced") {
+        pill.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200";
+        pill.textContent = `🟢 雲端已同步${lastSyncedTimeStr ? "（" + lastSyncedTimeStr + "）" : ""}`;
+      } else if (cloudSyncStatus === "error") {
+        pill.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200";
+        pill.textContent = "🔴 雲端連線異常（已暫存本機）";
+      }
+    }
+
+    function applyCloudPayload(data) {
+      if (!data || !data.ok) return;
+      if (Array.isArray(data.expenses)) {
+        ledgerState.expenses = data.expenses;
+      }
+      if (data.rates && typeof data.rates.JPY === "number" && typeof data.rates.USD === "number") {
+        ledgerState.rates = { JPY: data.rates.JPY, TWD: 1, USD: data.rates.USD };
+        const rJ = document.getElementById("rate-jpy");
+        const rU = document.getElementById("rate-usd");
+        if (rJ) rJ.value = ledgerState.rates.JPY;
+        if (rU) rU.value = ledgerState.rates.USD;
+      }
+      saveLedgerState();
+      const now = new Date();
+      lastSyncedTimeStr = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      cloudSyncStatus = "synced";
+      updateCloudStatusUI();
+      updateFormLivePreview();
+      renderLedgerAll();
+    }
+
+    async function pullFromCloud(silent = true) {
+      if (!cloudSyncUrl) return;
+      cloudSyncStatus = "syncing";
+      updateCloudStatusUI();
+      try {
+        const sep = cloudSyncUrl.includes("?") ? "&" : "?";
+        const res = await fetch(`${cloudSyncUrl}${sep}action=get&t=${Date.now()}`, { method: "GET" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "API error");
+        applyCloudPayload(data);
+        if (!silent) showToast("已從 Google 試算表同步最新帳目！", "success");
+      } catch (err) {
+        cloudSyncStatus = "error";
+        updateCloudStatusUI();
+        if (!silent) showToast("雲端同步失敗，請確認 Apps Script 網址與權限設為「所有人」", "error");
+      }
+    }
+
+    async function pushToCloud(payload, silent = true) {
+      if (!cloudSyncUrl) return;
+      cloudSyncStatus = "syncing";
+      updateCloudStatusUI();
+      try {
+        const res = await fetch(cloudSyncUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "API error");
+        applyCloudPayload(data);
+        if (!silent) showToast("已同步至 Google 試算表！", "success");
+      } catch (err) {
+        cloudSyncStatus = "error";
+        updateCloudStatusUI();
+        if (!silent) showToast("雲端寫入失敗，資料已先保存在本機瀏覽器", "error");
+      }
+    }
 
     let ledgerState = {
       rates: { ...DEFAULT_RATES },
@@ -2280,6 +2541,7 @@
                 saveLedgerState();
                 renderLedgerAll();
                 showToast(`已紀錄 ${t.from} 還款給 ${t.to}`, "success");
+                pushToCloud({ action: "upsert", expense: record });
               },
               "確認已轉帳"
             );
@@ -2473,6 +2735,7 @@
               saveLedgerState();
               renderLedgerAll();
               showToast("已刪除該筆紀錄", "info");
+              pushToCloud({ action: "delete", id: exp.id });
             },
             "確定刪除"
           );
@@ -2542,7 +2805,7 @@
       if (formState.editingId) {
         const idx = ledgerState.expenses.findIndex((x) => x.id === formState.editingId);
         if (idx !== -1) {
-          ledgerState.expenses[idx] = {
+          const updatedExp = {
             ...ledgerState.expenses[idx],
             title,
             amount,
@@ -2555,10 +2818,12 @@
             shares: sharesPayload,
             note
           };
+          ledgerState.expenses[idx] = updatedExp;
           showToast("已更新消費紀錄", "success");
+          pushToCloud({ action: "upsert", expense: updatedExp });
         }
       } else {
-        ledgerState.expenses.unshift({
+        const newExp = {
           id: "exp_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
           title,
           amount,
@@ -2572,8 +2837,10 @@
           note,
           isSettlement: false,
           createdAt: Date.now()
-        });
+        };
+        ledgerState.expenses.unshift(newExp);
         showToast("已加入帳本並更新分帳", "success");
+        pushToCloud({ action: "upsert", expense: newExp });
       }
 
       saveLedgerState();
@@ -2612,6 +2879,12 @@
     // Rate & Display Currency Listeners
     const rateJpyEl = document.getElementById("rate-jpy");
     const rateUsdEl = document.getElementById("rate-usd");
+    let rateSyncTimer = null;
+    function scheduleRateCloudSync() {
+      if (!cloudSyncUrl) return;
+      clearTimeout(rateSyncTimer);
+      rateSyncTimer = setTimeout(() => pushToCloud({ action: "setRates", rates: ledgerState.rates }), 800);
+    }
     rateJpyEl.addEventListener("input", () => {
       const v = parseFloat(rateJpyEl.value);
       if (Number.isFinite(v) && v > 0) {
@@ -2619,6 +2892,7 @@
         saveLedgerState();
         updateFormLivePreview();
         renderLedgerAll();
+        scheduleRateCloudSync();
       }
     });
     rateUsdEl.addEventListener("input", () => {
@@ -2628,6 +2902,7 @@
         saveLedgerState();
         updateFormLivePreview();
         renderLedgerAll();
+        scheduleRateCloudSync();
       }
     });
     document.getElementById("btn-reset-rates").addEventListener("click", () => {
@@ -2638,6 +2913,7 @@
       updateFormLivePreview();
       renderLedgerAll();
       showToast("已重設預設匯率", "info");
+      pushToCloud({ action: "setRates", rates: ledgerState.rates });
     });
 
     document.getElementById("btn-disp-twd").addEventListener("click", () => {
@@ -2781,6 +3057,7 @@
         saveLedgerState();
         renderLedgerAll();
         showToast(`已匯入 ${added} 筆已確認的住宿與租車費用`, "success");
+        pushToCloud({ action: "replaceAll", expenses: ledgerState.expenses, rates: ledgerState.rates });
       }
     });
 
@@ -2869,6 +3146,7 @@
           resetExpenseForm();
           renderLedgerAll();
           showToast("已清空所有記帳紀錄", "info");
+          pushToCloud({ action: "replaceAll", expenses: [], rates: ledgerState.rates });
         },
         "確定清空"
       );
@@ -2955,7 +3233,7 @@
       const totalAmt = perAmt * poolSelectedMembers.length;
       const contributors = Object.fromEntries(poolSelectedMembers.map((id) => [id, perAmt]));
       const labelWho = poolSelectedMembers.length === MEMBERS.length ? "全員 5 人" : poolSelectedMembers.join("、");
-      ledgerState.expenses.unshift({
+      const poolRec = {
         id: "pool_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
         title: `繳交共同公費（${labelWho} 各 ${fmtCurrency(perAmt, cur)}）`,
         amount: totalAmt,
@@ -2969,8 +3247,10 @@
         isPoolDeposit: true,
         isSettlement: false,
         createdAt: Date.now()
-      });
+      };
+      ledgerState.expenses.unshift(poolRec);
       saveLedgerState();
+      pushToCloud({ action: "upsert", expense: poolRec });
       poolDepAmountEl.value = "";
       poolDepNoteEl.value = "";
       poolFormEl.classList.add("hidden");
@@ -2979,13 +3259,84 @@
       showToast(`已存入公費池 ${fmtCurrency(totalAmt, cur)}`, "success");
     });
 
+    // =========================================================================
+    // CLOUD SYNC MODAL CONTROLS
+    // =========================================================================
+    const cloudModalEl = document.getElementById("cloud-modal");
+    const cloudUrlInputEl = document.getElementById("cloud-url-input");
+
+    function openCloudModal() {
+      cloudUrlInputEl.value = cloudSyncUrl || "";
+      cloudModalEl.classList.remove("hidden");
+      cloudModalEl.classList.add("flex");
+    }
+
+    function closeCloudModal() {
+      cloudModalEl.classList.add("hidden");
+      cloudModalEl.classList.remove("flex");
+    }
+
+    document.getElementById("btn-open-cloud-modal").addEventListener("click", openCloudModal);
+    document.getElementById("cloud-modal-close").addEventListener("click", closeCloudModal);
+    cloudModalEl.addEventListener("click", (e) => {
+      if (e.target === cloudModalEl) closeCloudModal();
+    });
+
+    document.getElementById("btn-cloud-sync-now").addEventListener("click", () => pullFromCloud(false));
+
+    document.getElementById("btn-save-cloud-url").addEventListener("click", () => {
+      const val = cloudUrlInputEl.value.trim();
+      if (!val || !val.startsWith("https://")) {
+        showToast("請輸入正確的 https:// Apps Script 網頁應用程式網址", "error");
+        return;
+      }
+      cloudSyncUrl = val;
+      try { localStorage.setItem(CLOUD_URL_STORAGE_KEY, val); } catch (err) {}
+      closeCloudModal();
+      pullFromCloud(false);
+    });
+
+    document.getElementById("btn-push-local-to-cloud").addEventListener("click", () => {
+      const val = cloudUrlInputEl.value.trim() || cloudSyncUrl;
+      if (!val || !val.startsWith("https://")) {
+        showToast("請先輸入正確的 Apps Script 網址", "error");
+        return;
+      }
+      cloudSyncUrl = val;
+      try { localStorage.setItem(CLOUD_URL_STORAGE_KEY, val); } catch (err) {}
+      closeCloudModal();
+      pushToCloud({ action: "replaceAll", expenses: ledgerState.expenses, rates: ledgerState.rates }, false);
+    });
+
+    document.getElementById("btn-clear-cloud-url").addEventListener("click", () => {
+      cloudSyncUrl = "";
+      cloudSyncStatus = "local";
+      lastSyncedTimeStr = "";
+      try { localStorage.removeItem(CLOUD_URL_STORAGE_KEY); } catch (err) {}
+      cloudUrlInputEl.value = "";
+      updateCloudStatusUI();
+      closeCloudModal();
+      showToast("已切回本機模式", "info");
+    });
+
+    document.getElementById("btn-copy-gas-code").addEventListener("click", () => {
+      copyTextToClipboard(GAS_CODE_TEMPLATE);
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && cloudSyncUrl) pullFromCloud(true);
+    });
+
     // App Boot
     loadLedgerState();
+    loadCloudUrl();
     rateJpyEl.value = ledgerState.rates.JPY;
     rateUsdEl.value = ledgerState.rates.USD;
     initHomeView();
     resetExpenseForm();
     renderLedgerAll();
+    updateCloudStatusUI();
+    if (cloudSyncUrl) pullFromCloud(true);
 
     const initialHash = (window.location.hash || "").replace("#", "");
     switchView(["home", "itinerary", "ledger"].includes(initialHash) ? initialHash : "home", { updateHash: false });
