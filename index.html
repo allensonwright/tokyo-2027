@@ -7,6 +7,8 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <style>
     :root {
       --primary: #184E59;
@@ -348,9 +350,9 @@
           <div id="ledger-member-pills" class="flex flex-wrap items-center gap-1.5"></div>
         </div>
         <div class="flex flex-wrap items-center gap-2 mt-1.5">
-          <span id="cloud-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200">⚪ 本機模式（未連接試算表）</span>
-          <button id="btn-cloud-sync-now" type="button" class="hidden text-[11px] font-bold text-[#184E59] hover:underline">🔄 立即同步最新帳目</button>
-          <button id="btn-open-cloud-modal" type="button" class="text-[11px] font-bold text-[#B25634] hover:underline">☁️ 設定 Google 試算表同步</button>
+          <span id="cloud-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200">⚪ 本機模式（未連接 Firestore）</span>
+          <button id="btn-cloud-sync-now" type="button" class="hidden text-[11px] font-bold text-[#184E59] hover:underline">🔄 重新拉取雲端</button>
+          <button id="btn-open-cloud-modal" type="button" class="text-[11px] font-bold text-[#B25634] hover:underline">🔥 設定 Firestore 即時同步</button>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
@@ -659,7 +661,7 @@
             </select>
             <select id="filter-payer" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold bg-white">
               <option value="ALL">全部付款人</option>
-              <option value="威甫">威甫</option>
+              <option value="我">我</option>
               <option value="主任">主任</option>
               <option value="啓育">啓育</option>
               <option value="靖哲">靖哲</option>
@@ -710,39 +712,44 @@
     </div>
   </div>
 
-  <!-- Cloud Sync Modal (Google Sheets + Apps Script) -->
+  <!-- Cloud Sync Modal (Firebase Cloud Firestore) -->
   <div id="cloud-modal" class="fixed inset-0 z-[2100] hidden items-center justify-center bg-slate-900/65 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-labelledby="cloud-modal-title">
     <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200 max-h-[90vh] flex flex-col">
       <div class="bg-[#184E59] text-white px-5 py-3.5 flex items-center justify-between">
         <div>
-          <h3 id="cloud-modal-title" class="text-base font-extrabold">☁️ Google 試算表雲端同步設定</h3>
-          <p class="text-[11px] text-teal-100">綁定後 5 人跨手機、電腦打開同一個網址都會即時同步</p>
+          <h3 id="cloud-modal-title" class="text-base font-extrabold">🔥 Firebase Firestore 即時同步設定</h3>
+          <p class="text-[11px] text-teal-100">連線後全團 5 人跨裝置即時同步，任一人新增帳目 1 秒內自動更新</p>
         </div>
         <button id="cloud-modal-close" type="button" aria-label="關閉雲端設定" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold text-sm flex items-center justify-center">✕</button>
       </div>
       <div class="p-5 space-y-4 overflow-y-auto text-xs">
         <div>
-          <label for="cloud-url-input" class="block font-bold text-slate-700 mb-1">Google Apps Script 網頁應用程式網址（/exec）</label>
-          <input id="cloud-url-input" type="url" placeholder="https://script.google.com/macros/s/xxxxx/exec" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#184E59]/30 focus:border-[#184E59]" />
-          <p class="text-[11px] text-slate-500 mt-1">部署好後貼上網址即可生效；若想讓所有旅伴免設定直接同步，也可將網址貼進程式碼中的 <code class="px-1 py-0.5 bg-slate-100 rounded">DEFAULT_CLOUD_SYNC_URL</code> 再推上 GitHub。</p>
+          <label for="cloud-config-input" class="block font-bold text-slate-700 mb-1">貼上 Firebase 設定（firebaseConfig JSON 或直接貼 Console 的整段 JS）</label>
+          <textarea id="cloud-config-input" rows="6" placeholder='const firebaseConfig = {
+  apiKey: "AIzaSy...",
+  authDomain: "your-app.firebaseapp.com",
+  projectId: "your-app",
+  ...
+};' class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#184E59]/30 focus:border-[#184E59]"></textarea>
+          <p class="text-[11px] text-slate-500 mt-1">若想讓所有旅伴打開網址就免設定自動同步，可把這段設定貼進程式碼中的 <code class="px-1 py-0.5 bg-slate-100 rounded">DEFAULT_FIREBASE_CONFIG</code> 再推上 GitHub。</p>
         </div>
 
         <div class="flex flex-wrap gap-2">
-          <button id="btn-save-cloud-url" type="button" class="px-3.5 py-2 rounded-xl bg-[#184E59] hover:bg-[#123D46] text-white font-bold transition">儲存並立即連線同步</button>
+          <button id="btn-save-cloud-url" type="button" class="px-3.5 py-2 rounded-xl bg-[#184E59] hover:bg-[#123D46] text-white font-bold transition">儲存並啟動即時同步</button>
           <button id="btn-push-local-to-cloud" type="button" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-[#994729] border border-amber-200 font-bold transition">將本機現有帳目上傳覆蓋雲端</button>
-          <button id="btn-clear-cloud-url" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold transition">解除綁定</button>
+          <button id="btn-clear-cloud-url" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold transition">解除連線</button>
         </div>
 
         <div class="pt-3 border-t border-slate-200 space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <p class="font-extrabold text-slate-800">📋 Google Apps Script 程式碼（Code.gs）</p>
-            <button id="btn-copy-gas-code" type="button" class="px-2.5 py-1 rounded-lg bg-[#B25634] hover:bg-[#994729] text-white font-bold text-[11px] transition">一鍵複製程式碼</button>
+            <p class="font-extrabold text-slate-800">🛡️ Firestore 安全規則（Rules）</p>
+            <button id="btn-copy-rules-code" type="button" class="px-2.5 py-1 rounded-lg bg-[#B25634] hover:bg-[#994729] text-white font-bold text-[11px] transition">一鍵複製安全規則</button>
           </div>
           <ol class="list-decimal pl-4 space-y-1 text-[11px] text-slate-600 leading-relaxed">
-            <li>新建一份 Google 試算表，點上方選單「擴充功能 → Apps Script」。</li>
-            <li>點右上「一鍵複製程式碼」，全選覆蓋貼到 <code class="bg-slate-100 px-1 rounded">Code.gs</code> 並按存檔。</li>
-            <li>點右上「部署 → 新增部署作業 → 類型選『網頁應用程式』」，執行身分選「威甫」，誰可以存取選「<strong>所有人</strong>」。</li>
-            <li>複製產生的 <code class="bg-slate-100 px-1 rounded">https://script.google.com/macros/s/.../exec</code> 網址貼回上方即可！</li>
+            <li>到 <a href="https://console.firebase.google.com/" target="_blank" rel="noopener" class="text-[#184E59] font-bold underline">Firebase Console</a> 建立專案 → 新增「<strong>網頁應用程式 (&lt;/&gt;)</strong>」，複製 <code class="bg-slate-100 px-1 rounded">firebaseConfig</code> 貼到上方框框。</li>
+            <li>左側選單點「<strong>建構 → Firestore Database → 建立資料庫</strong>」（區域可選 <code class="bg-slate-100 px-1 rounded">asia-east1</code> 台灣）。</li>
+            <li>切到 Firestore 的「<strong>規則（Rules）</strong>」分頁，點右上「一鍵複製安全規則」貼上並按「<strong>發佈</strong>」。</li>
+            <li>回到本頁按「<strong>儲存並啟動即時同步</strong>」，即完成 5 人毫秒級即時同步！</li>
           </ol>
         </div>
       </div>
@@ -1738,7 +1745,7 @@
     // 5-PERSON SPLIT-BILL LEDGER ENGINE
     // =========================================================================
     const MEMBERS = [
-      { id: "威甫", name: "威甫", color: "#184E59", bg: "bg-[#184E59]", light: "bg-teal-50 text-[#184E59] border-teal-200" },
+      { id: "我", name: "我", color: "#184E59", bg: "bg-[#184E59]", light: "bg-teal-50 text-[#184E59] border-teal-200" },
       { id: "主任", name: "主任", color: "#B25634", bg: "bg-[#B25634]", light: "bg-amber-50 text-[#994729] border-amber-200" },
       { id: "啓育", name: "啓育", color: "#2563EB", bg: "bg-blue-600", light: "bg-blue-50 text-blue-700 border-blue-200" },
       { id: "靖哲", name: "靖哲", color: "#059669", bg: "bg-emerald-600", light: "bg-emerald-50 text-emerald-700 border-emerald-200" },
@@ -1772,222 +1779,283 @@
     const CURRENCY_SYMBOLS = { JPY: "¥", TWD: "NT$", USD: "US$" };
     const DEFAULT_RATES = { JPY: 0.215, TWD: 1, USD: 32.5 };
     const STORAGE_KEY = "tokyo_2027_split_ledger_v1";
-    const CLOUD_URL_STORAGE_KEY = "tokyo_2027_cloud_sync_url_v1";
-    // 若要讓全體旅伴打開 GitHub Pages 免設定自動同步，可將 Apps Script 部署網址貼於下方引號內：
-    const DEFAULT_CLOUD_SYNC_URL = "https://script.google.com/macros/s/AKfycbxLgN_SFj3Jvpgb6tdj7Pgdhz4JgadN7BE9RiO-FnDV6rj11KcZKg0iy_naqQyTAx9g/exec";
+    const FIREBASE_CONFIG_STORAGE_KEY = "tokyo_2027_firebase_config_v1";
+    const FIRESTORE_EXPENSES_COL = "tokyo_2027_expenses";
+    const FIRESTORE_CONFIG_COL = "tokyo_2027_config";
+    const FIRESTORE_SETTINGS_DOC = "settings";
 
-    let cloudSyncUrl = "";
+    // 若要讓全體旅伴打開 GitHub Pages 免設定自動同步，可將 firebaseConfig 物件貼於下方取代 null：
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAQF61SekLxxQP96slR90T2y8RWs7wi_YU",
+      authDomain: "tokyo-sun-ji-le.firebaseapp.com",
+      projectId: "tokyo-sun-ji-le",
+      storageBucket: "tokyo-sun-ji-le.firebasestorage.app",
+      messagingSenderId: "554500201286",
+      appId: "1:554500201286:web:12124bdc8db5ca63d96347"
+    };
+
+    let activeFirebaseConfig = null;
+    let firestoreDb = null;
+    let unsubExpenses = null;
+    let unsubConfig = null;
     let cloudSyncStatus = "local"; // local | syncing | synced | error
     let lastSyncedTimeStr = "";
 
-    const GAS_CODE_TEMPLATE = `// 2027 東京春節 5 人分帳記帳本 - Google Sheets 同步後端 (Code.gs)
-const EXPENSE_SHEET = "Expenses";
-const CONFIG_SHEET = "Config";
-
-function getSheets_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let expSheet = ss.getSheetByName(EXPENSE_SHEET);
-  if (!expSheet) {
-    expSheet = ss.insertSheet(EXPENSE_SHEET);
-    expSheet.appendRow(["id", "day", "category", "title", "payer", "currency", "amount", "note", "type", "createdAt", "payloadJson"]);
-    expSheet.setFrozenRows(1);
-  }
-  let cfgSheet = ss.getSheetByName(CONFIG_SHEET);
-  if (!cfgSheet) {
-    cfgSheet = ss.insertSheet(CONFIG_SHEET);
-    cfgSheet.appendRow(["key", "value"]);
-    cfgSheet.appendRow(["JPY", 0.215]);
-    cfgSheet.appendRow(["USD", 32.5]);
-  }
-  return { expSheet, cfgSheet };
-}
-
-function readAll_() {
-  const { expSheet, cfgSheet } = getSheets_();
-  const cfgRows = cfgSheet.getDataRange().getValues();
-  const rates = { JPY: 0.215, TWD: 1, USD: 32.5 };
-  for (let i = 1; i < cfgRows.length; i++) {
-    const k = String(cfgRows[i][0] || "").trim();
-    const v = Number(cfgRows[i][1]);
-    if ((k === "JPY" || k === "USD") && v > 0) rates[k] = v;
-  }
-  const expRows = expSheet.getDataRange().getValues();
-  const expenses = [];
-  for (let i = 1; i < expRows.length; i++) {
-    const raw = expRows[i][10];
-    if (!raw) continue;
-    try {
-      expenses.push(JSON.parse(raw));
-    } catch (err) {}
-  }
-  expenses.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-  return { ok: true, rates, expenses, updatedAt: Date.now() };
-}
-
-function jsonOut_(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
-}
-
-function doGet(e) {
-  try {
-    return jsonOut_(readAll_());
-  } catch (err) {
-    return jsonOut_({ ok: false, error: String(err) });
-  }
-}
-
-function toRow_(exp) {
-  const typ = exp.isPoolDeposit ? "繳交公費" : exp.isSettlement ? "結算還款" : "消費";
-  return [
-    exp.id, exp.day || "", exp.category || "", exp.title || "",
-    exp.payer || "", exp.currency || "TWD", Number(exp.amount) || 0,
-    exp.note || "", typ, exp.createdAt || Date.now(), JSON.stringify(exp)
-  ];
-}
-
-function doPost(e) {
-  const lock = LockService.getScriptLock();
-  lock.waitLock(15000);
-  try {
-    const body = JSON.parse(e.postData.contents || "{}");
-    const { expSheet, cfgSheet } = getSheets_();
-    const action = body.action;
-
-    if (action === "upsert" && body.expense && body.expense.id) {
-      const vals = expSheet.getDataRange().getValues();
-      const rowData = toRow_(body.expense);
-      let foundRow = -1;
-      for (let i = 1; i < vals.length; i++) {
-        if (String(vals[i][0]) === String(body.expense.id)) { foundRow = i + 1; break; }
-      }
-      if (foundRow > 0) expSheet.getRange(foundRow, 1, 1, rowData.length).setValues([rowData]);
-      else expSheet.appendRow(rowData);
-    } else if (action === "delete" && body.id) {
-      const vals = expSheet.getDataRange().getValues();
-      for (let i = vals.length - 1; i >= 1; i--) {
-        if (String(vals[i][0]) === String(body.id)) { expSheet.deleteRow(i + 1); break; }
-      }
-    } else if (action === "setRates" && body.rates) {
-      cfgSheet.clearContents();
-      cfgSheet.appendRow(["key", "value"]);
-      cfgSheet.appendRow(["JPY", Number(body.rates.JPY) || 0.215]);
-      cfgSheet.appendRow(["USD", Number(body.rates.USD) || 32.5]);
-    } else if (action === "replaceAll") {
-      expSheet.clearContents();
-      expSheet.appendRow(["id", "day", "category", "title", "payer", "currency", "amount", "note", "type", "createdAt", "payloadJson"]);
-      const list = Array.isArray(body.expenses) ? body.expenses : [];
-      if (list.length > 0) {
-        const rows = list.map(toRow_);
-        expSheet.getRange(2, 1, rows.length, rows[0].length).setValues(rows);
-      }
-      if (body.rates) {
-        cfgSheet.clearContents();
-        cfgSheet.appendRow(["key", "value"]);
-        cfgSheet.appendRow(["JPY", Number(body.rates.JPY) || 0.215]);
-        cfgSheet.appendRow(["USD", Number(body.rates.USD) || 32.5]);
-      }
+    const FIRESTORE_RULES_TEMPLATE = `rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /${FIRESTORE_EXPENSES_COL}/{docId} {
+      allow read, write: if true;
     }
-    return jsonOut_(readAll_());
-  } catch (err) {
-    return jsonOut_({ ok: false, error: String(err) });
-  } finally {
-    lock.releaseLock();
+    match /${FIRESTORE_CONFIG_COL}/{docId} {
+      allow read, write: if true;
+    }
   }
 }`;
 
-    function loadCloudUrl() {
+    function parseFirebaseConfig(raw) {
+      if (!raw) return null;
+      if (typeof raw === "object" && raw.apiKey && raw.projectId) return raw;
+      let s = String(raw).trim();
+      if (!s) return null;
+      const braceStart = s.indexOf("{");
+      const braceEnd = s.lastIndexOf("}");
+      if (braceStart === -1 || braceEnd === -1 || braceEnd <= braceStart) return null;
+      s = s.slice(braceStart, braceEnd + 1);
+      // Remove single-line comments, quote unquoted keys, normalize single quotes, strip trailing commas
+      s = s.replace(/\/\/.*$/gm, "");
+      s = s.replace(/'([^']*)'/g, '"$1"');
+      s = s.replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":');
+      s = s.replace(/,\s*}/g, "}");
       try {
-        const saved = localStorage.getItem(CLOUD_URL_STORAGE_KEY);
-        if (saved && saved.trim()) {
-          cloudSyncUrl = saved.trim();
-          return;
+        const parsed = JSON.parse(s);
+        if (parsed && typeof parsed.apiKey === "string" && typeof parsed.projectId === "string") {
+          return parsed;
         }
       } catch (err) {}
-      cloudSyncUrl = DEFAULT_CLOUD_SYNC_URL.trim();
+      return null;
+    }
+
+    function sanitizeForFirestore(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function loadFirebaseConfig() {
+      try {
+        const saved = localStorage.getItem(FIREBASE_CONFIG_STORAGE_KEY);
+        if (saved) {
+          const parsed = parseFirebaseConfig(saved);
+          if (parsed) {
+            activeFirebaseConfig = parsed;
+            return;
+          }
+        }
+      } catch (err) {}
+      activeFirebaseConfig = parseFirebaseConfig(DEFAULT_FIREBASE_CONFIG);
     }
 
     function updateCloudStatusUI() {
       const pill = document.getElementById("cloud-status-pill");
       const syncBtn = document.getElementById("btn-cloud-sync-now");
       if (!pill) return;
-      if (!cloudSyncUrl) {
+      if (!activeFirebaseConfig) {
         pill.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200";
-        pill.textContent = "⚪ 本機模式（僅存此裝置）";
+        pill.textContent = "⚪ 本機模式（未連接 Firestore）";
         if (syncBtn) syncBtn.classList.add("hidden");
         return;
       }
       if (syncBtn) syncBtn.classList.remove("hidden");
       if (cloudSyncStatus === "syncing") {
         pill.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200";
-        pill.textContent = "🔄 雲端同步中...";
+        pill.textContent = "🔄 Firestore 連線中...";
       } else if (cloudSyncStatus === "synced") {
         pill.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200";
-        pill.textContent = `🟢 雲端已同步${lastSyncedTimeStr ? "（" + lastSyncedTimeStr + "）" : ""}`;
+        pill.textContent = `🔥 Firestore 即時同步中${lastSyncedTimeStr ? "（" + lastSyncedTimeStr + "）" : ""}`;
       } else if (cloudSyncStatus === "error") {
         pill.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200";
-        pill.textContent = "🔴 雲端連線異常（已暫存本機）";
+        pill.textContent = "🔴 Firestore 連線異常（已暫存本機）";
       }
     }
 
-    function applyCloudPayload(data) {
-      if (!data || !data.ok) return;
-      if (Array.isArray(data.expenses)) {
-        ledgerState.expenses = data.expenses;
-      }
-      if (data.rates && typeof data.rates.JPY === "number" && typeof data.rates.USD === "number") {
-        ledgerState.rates = { JPY: data.rates.JPY, TWD: 1, USD: data.rates.USD };
-        const rJ = document.getElementById("rate-jpy");
-        const rU = document.getElementById("rate-usd");
-        if (rJ) rJ.value = ledgerState.rates.JPY;
-        if (rU) rU.value = ledgerState.rates.USD;
-      }
-      saveLedgerState();
+    function markFirestoreSynced() {
       const now = new Date();
       lastSyncedTimeStr = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
       cloudSyncStatus = "synced";
       updateCloudStatusUI();
-      updateFormLivePreview();
-      renderLedgerAll();
+    }
+
+    function disconnectFirestore() {
+      if (typeof unsubExpenses === "function") { unsubExpenses(); unsubExpenses = null; }
+      if (typeof unsubConfig === "function") { unsubConfig(); unsubConfig = null; }
+      firestoreDb = null;
+    }
+
+    async function connectFirestore(silent = true) {
+      if (!activeFirebaseConfig) return;
+      if (typeof firebase === "undefined" || !firebase.firestore) {
+        cloudSyncStatus = "error";
+        updateCloudStatusUI();
+        if (!silent) showToast("Firebase SDK 載入失敗，請確認網路連線", "error");
+        return;
+      }
+
+      disconnectFirestore();
+      cloudSyncStatus = "syncing";
+      updateCloudStatusUI();
+
+      try {
+        const appName = "tokyo2027_" + activeFirebaseConfig.projectId;
+        let app = firebase.apps.find((a) => a.name === appName);
+        if (!app) {
+          app = firebase.initializeApp(activeFirebaseConfig, appName);
+        }
+        firestoreDb = app.firestore();
+
+        // Real-time listener for expenses collection
+        unsubExpenses = firestoreDb.collection(FIRESTORE_EXPENSES_COL).onSnapshot(
+          (snap) => {
+            const list = [];
+            snap.forEach((doc) => {
+              const d = doc.data();
+              if (d && d.id) list.push(d);
+            });
+            list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            ledgerState.expenses = list;
+            saveLedgerState();
+            markFirestoreSynced();
+            updateFormLivePreview();
+            renderLedgerAll();
+          },
+          (err) => {
+            console.error("Firestore expenses listener error:", err);
+            cloudSyncStatus = "error";
+            updateCloudStatusUI();
+            if (!silent) showToast("Firestore 讀取失敗，請確認安全規則已發佈", "error");
+          }
+        );
+
+        // Real-time listener for exchange rate settings
+        unsubConfig = firestoreDb.collection(FIRESTORE_CONFIG_COL).doc(FIRESTORE_SETTINGS_DOC).onSnapshot(
+          (doc) => {
+            if (!doc.exists) return;
+            const data = doc.data();
+            if (data && data.rates && typeof data.rates.JPY === "number" && typeof data.rates.USD === "number") {
+              ledgerState.rates = { JPY: data.rates.JPY, TWD: 1, USD: data.rates.USD };
+              const rJ = document.getElementById("rate-jpy");
+              const rU = document.getElementById("rate-usd");
+              if (rJ) rJ.value = ledgerState.rates.JPY;
+              if (rU) rU.value = ledgerState.rates.USD;
+              saveLedgerState();
+              updateFormLivePreview();
+              renderLedgerAll();
+            }
+          },
+          (err) => {
+            console.error("Firestore config listener error:", err);
+          }
+        );
+
+        if (!silent) showToast("已連線 Firestore，開啟即時同步！", "success");
+      } catch (err) {
+        console.error("Firestore init error:", err);
+        cloudSyncStatus = "error";
+        updateCloudStatusUI();
+        if (!silent) showToast("Firestore 初始化失敗，請檢查 firebaseConfig 是否正確", "error");
+      }
     }
 
     async function pullFromCloud(silent = true) {
-      if (!cloudSyncUrl) return;
+      if (!activeFirebaseConfig) return;
+      if (!firestoreDb) {
+        await connectFirestore(silent);
+        return;
+      }
       cloudSyncStatus = "syncing";
       updateCloudStatusUI();
       try {
-        const sep = cloudSyncUrl.includes("?") ? "&" : "?";
-        const res = await fetch(`${cloudSyncUrl}${sep}action=get&t=${Date.now()}`, { method: "GET" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error || "API error");
-        applyCloudPayload(data);
-        if (!silent) showToast("已從 Google 試算表同步最新帳目！", "success");
+        const [expSnap, cfgDoc] = await Promise.all([
+          firestoreDb.collection(FIRESTORE_EXPENSES_COL).get(),
+          firestoreDb.collection(FIRESTORE_CONFIG_COL).doc(FIRESTORE_SETTINGS_DOC).get()
+        ]);
+        const list = [];
+        expSnap.forEach((doc) => {
+          const d = doc.data();
+          if (d && d.id) list.push(d);
+        });
+        list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        ledgerState.expenses = list;
+        if (cfgDoc.exists) {
+          const data = cfgDoc.data();
+          if (data && data.rates && typeof data.rates.JPY === "number" && typeof data.rates.USD === "number") {
+            ledgerState.rates = { JPY: data.rates.JPY, TWD: 1, USD: data.rates.USD };
+            const rJ = document.getElementById("rate-jpy");
+            const rU = document.getElementById("rate-usd");
+            if (rJ) rJ.value = ledgerState.rates.JPY;
+            if (rU) rU.value = ledgerState.rates.USD;
+          }
+        }
+        saveLedgerState();
+        markFirestoreSynced();
+        updateFormLivePreview();
+        renderLedgerAll();
+        if (!silent) showToast("已從 Firestore 同步最新帳目！", "success");
       } catch (err) {
+        console.error("Firestore pull error:", err);
         cloudSyncStatus = "error";
         updateCloudStatusUI();
-        if (!silent) showToast("雲端同步失敗，請確認 Apps Script 網址與權限設為「所有人」", "error");
+        if (!silent) showToast("Firestore 讀取失敗，請確認安全規則與網路狀態", "error");
       }
     }
 
     async function pushToCloud(payload, silent = true) {
-      if (!cloudSyncUrl) return;
+      if (!activeFirebaseConfig) return;
+      if (!firestoreDb) await connectFirestore(true);
+      if (!firestoreDb) return;
+
       cloudSyncStatus = "syncing";
       updateCloudStatusUI();
       try {
-        const res = await fetch(cloudSyncUrl, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error || "API error");
-        applyCloudPayload(data);
-        if (!silent) showToast("已同步至 Google 試算表！", "success");
+        const action = payload.action;
+        if (action === "upsert" && payload.expense && payload.expense.id) {
+          await firestoreDb
+            .collection(FIRESTORE_EXPENSES_COL)
+            .doc(String(payload.expense.id))
+            .set(sanitizeForFirestore(payload.expense));
+        } else if (action === "delete" && payload.id) {
+          await firestoreDb
+            .collection(FIRESTORE_EXPENSES_COL)
+            .doc(String(payload.id))
+            .delete();
+        } else if (action === "setRates" && payload.rates) {
+          await firestoreDb
+            .collection(FIRESTORE_CONFIG_COL)
+            .doc(FIRESTORE_SETTINGS_DOC)
+            .set({ rates: sanitizeForFirestore(payload.rates), updatedAt: Date.now() }, { merge: true });
+        } else if (action === "replaceAll") {
+          const existing = await firestoreDb.collection(FIRESTORE_EXPENSES_COL).get();
+          const newList = Array.isArray(payload.expenses) ? payload.expenses : [];
+          const keepIds = new Set(newList.map((e) => String(e.id)));
+          const batch = firestoreDb.batch();
+          existing.forEach((doc) => {
+            if (!keepIds.has(doc.id)) batch.delete(doc.ref);
+          });
+          newList.forEach((exp) => {
+            const ref = firestoreDb.collection(FIRESTORE_EXPENSES_COL).doc(String(exp.id));
+            batch.set(ref, sanitizeForFirestore(exp));
+          });
+          if (payload.rates) {
+            const cfgRef = firestoreDb.collection(FIRESTORE_CONFIG_COL).doc(FIRESTORE_SETTINGS_DOC);
+            batch.set(cfgRef, { rates: sanitizeForFirestore(payload.rates), updatedAt: Date.now() }, { merge: true });
+          }
+          await batch.commit();
+        }
+        markFirestoreSynced();
+        if (!silent) showToast("已同步至 Firestore！", "success");
       } catch (err) {
+        console.error("Firestore push error:", err);
         cloudSyncStatus = "error";
         updateCloudStatusUI();
-        if (!silent) showToast("雲端寫入失敗，資料已先保存在本機瀏覽器", "error");
+        if (!silent) showToast("Firestore 寫入失敗，資料已先保存在本機瀏覽器", "error");
       }
     }
 
@@ -2560,22 +2628,23 @@ function doPost(e) {
           const row = document.createElement("div");
           row.className = "flex flex-wrap items-center justify-between gap-2.5 p-3 rounded-xl bg-[#FBF5EC] border border-amber-200/90";
           row.innerHTML = `
-            <div class="flex items-center gap-2 text-sm">
+            <div class="flex flex-wrap items-center gap-2 text-sm">
               <span class="px-2.5 py-1 rounded-lg text-white font-extrabold text-xs" style="background:${fromM.color};">${fromM.name}</span>
               <span class="text-slate-400 font-bold text-xs">${t.from === POOL_ID ? "退還／撥付 ➔" : t.to === POOL_ID ? "補繳入池 ➔" : "應轉給 ➔"}</span>
               <span class="px-2.5 py-1 rounded-lg text-white font-extrabold text-xs" style="background:${toM.color};">${toM.name}</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300/80">未轉帳</span>
             </div>
             <div class="flex items-center gap-2.5">
               <div class="text-right">
                 <p class="text-base font-extrabold text-[#B25634] tabular-nums leading-tight">${fmtDisplay(t.amountTWD)}</p>
                 <p class="text-[11px] text-slate-500 tabular-nums">約 ${fmtSecondary(t.amountTWD)}</p>
               </div>
-              <button type="button" class="btn-settle-one px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition">✓ 標記已結清</button>
+              <button type="button" class="btn-settle-one px-2.5 py-1.5 rounded-lg bg-white hover:bg-[#B25634] text-slate-700 hover:text-white border border-slate-300 hover:border-[#B25634] text-xs font-bold shadow-xs transition">登記已轉帳</button>
             </div>
           `;
           row.querySelector(".btn-settle-one").addEventListener("click", () => {
             openConfirmModal(
-              "標記此筆轉帳已結清",
+              "登記此筆轉帳已完成",
               `確定 ${t.from} 已轉帳 ${fmtDisplay(t.amountTWD)} 給 ${t.to}？系統將新增一筆「結算還款」紀錄使雙方餘額歸零（隨時可刪除復原）。`,
               () => {
                 const record = {
@@ -3321,13 +3390,13 @@ function doPost(e) {
     });
 
     // =========================================================================
-    // CLOUD SYNC MODAL CONTROLS
+    // FIRESTORE SYNC MODAL CONTROLS
     // =========================================================================
     const cloudModalEl = document.getElementById("cloud-modal");
-    const cloudUrlInputEl = document.getElementById("cloud-url-input");
+    const cloudConfigInputEl = document.getElementById("cloud-config-input");
 
     function openCloudModal() {
-      cloudUrlInputEl.value = cloudSyncUrl || "";
+      cloudConfigInputEl.value = activeFirebaseConfig ? JSON.stringify(activeFirebaseConfig, null, 2) : "";
       cloudModalEl.classList.remove("hidden");
       cloudModalEl.classList.add("flex");
     }
@@ -3346,58 +3415,56 @@ function doPost(e) {
     document.getElementById("btn-cloud-sync-now").addEventListener("click", () => pullFromCloud(false));
 
     document.getElementById("btn-save-cloud-url").addEventListener("click", () => {
-      const val = cloudUrlInputEl.value.trim();
-      if (!val || !val.startsWith("https://")) {
-        showToast("請輸入正確的 https:// Apps Script 網頁應用程式網址", "error");
+      const parsed = parseFirebaseConfig(cloudConfigInputEl.value);
+      if (!parsed) {
+        showToast("無法解析設定，請貼上包含 apiKey 與 projectId 的 firebaseConfig", "error");
         return;
       }
-      cloudSyncUrl = val;
-      try { localStorage.setItem(CLOUD_URL_STORAGE_KEY, val); } catch (err) {}
+      activeFirebaseConfig = parsed;
+      try { localStorage.setItem(FIREBASE_CONFIG_STORAGE_KEY, JSON.stringify(parsed)); } catch (err) {}
       closeCloudModal();
-      pullFromCloud(false);
+      connectFirestore(false);
     });
 
-    document.getElementById("btn-push-local-to-cloud").addEventListener("click", () => {
-      const val = cloudUrlInputEl.value.trim() || cloudSyncUrl;
-      if (!val || !val.startsWith("https://")) {
-        showToast("請先輸入正確的 Apps Script 網址", "error");
+    document.getElementById("btn-push-local-to-cloud").addEventListener("click", async () => {
+      const parsed = parseFirebaseConfig(cloudConfigInputEl.value) || activeFirebaseConfig;
+      if (!parsed) {
+        showToast("請先貼上正確的 firebaseConfig 設定", "error");
         return;
       }
-      cloudSyncUrl = val;
-      try { localStorage.setItem(CLOUD_URL_STORAGE_KEY, val); } catch (err) {}
+      activeFirebaseConfig = parsed;
+      try { localStorage.setItem(FIREBASE_CONFIG_STORAGE_KEY, JSON.stringify(parsed)); } catch (err) {}
       closeCloudModal();
-      pushToCloud({ action: "replaceAll", expenses: ledgerState.expenses, rates: ledgerState.rates }, false);
+      if (!firestoreDb) await connectFirestore(true);
+      await pushToCloud({ action: "replaceAll", expenses: ledgerState.expenses, rates: ledgerState.rates }, false);
     });
 
     document.getElementById("btn-clear-cloud-url").addEventListener("click", () => {
-      cloudSyncUrl = "";
+      disconnectFirestore();
+      activeFirebaseConfig = null;
       cloudSyncStatus = "local";
       lastSyncedTimeStr = "";
-      try { localStorage.removeItem(CLOUD_URL_STORAGE_KEY); } catch (err) {}
-      cloudUrlInputEl.value = "";
+      try { localStorage.removeItem(FIREBASE_CONFIG_STORAGE_KEY); } catch (err) {}
+      cloudConfigInputEl.value = "";
       updateCloudStatusUI();
       closeCloudModal();
-      showToast("已切回本機模式", "info");
+      showToast("已解除 Firestore 連線並切回本機模式", "info");
     });
 
-    document.getElementById("btn-copy-gas-code").addEventListener("click", () => {
-      copyTextToClipboard(GAS_CODE_TEMPLATE);
-    });
-
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && cloudSyncUrl) pullFromCloud(true);
+    document.getElementById("btn-copy-rules-code").addEventListener("click", () => {
+      copyTextToClipboard(FIRESTORE_RULES_TEMPLATE);
     });
 
     // App Boot
     loadLedgerState();
-    loadCloudUrl();
+    loadFirebaseConfig();
     rateJpyEl.value = ledgerState.rates.JPY;
     rateUsdEl.value = ledgerState.rates.USD;
     initHomeView();
     resetExpenseForm();
     renderLedgerAll();
     updateCloudStatusUI();
-    if (cloudSyncUrl) pullFromCloud(true);
+    if (activeFirebaseConfig) connectFirestore(true);
 
     const initialHash = (window.location.hash || "").replace("#", "");
     switchView(["home", "itinerary", "ledger"].includes(initialHash) ? initialHash : "home", { updateHash: false });
