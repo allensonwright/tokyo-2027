@@ -3915,13 +3915,28 @@ service cloud.firestore {
         : "px-2.5 py-0.5 rounded-full bg-black/25 text-xs font-semibold text-rose-50";
     }
 
+    function getFoodFirestoreDb() {
+      if (typeof firestoreDb !== "undefined" && firestoreDb) return firestoreDb;
+      if (typeof firebase !== "undefined" && firebase.apps && firebase.apps.length) {
+        const named = firebase.apps.find((a) => a.name && a.name.startsWith("tokyo2027_"));
+        return (named || firebase.apps[0]).firestore();
+      }
+      return null;
+    }
+
+    let foodCloudRetryCount = 0;
     function initFoodCloudSync() {
       try {
-        if (typeof firebase === "undefined" || !firebase.apps || !firebase.apps.length) {
+        const fdb = getFoodFirestoreDb();
+        if (!fdb) {
+          if (foodCloudRetryCount < 8) {
+            foodCloudRetryCount++;
+            setTimeout(initFoodCloudSync, 500);
+            return;
+          }
           updateFoodSyncBadge("本機儲存模式", false);
           return;
         }
-        const fdb = firebase.firestore();
         if (foodCloudUnsub) { try { foodCloudUnsub(); } catch (e) {} }
         foodCloudUnsub = fdb.collection(FIRESTORE_FOODS_COL).onSnapshot(
           (snap) => {
@@ -3933,7 +3948,7 @@ service cloud.firestore {
               foodItems.forEach(item => {
                 batch.set(fdb.collection(FIRESTORE_FOODS_COL).doc(item.id), item);
               });
-              batch.commit().catch(() => {});
+              batch.commit().catch((e) => console.warn("Food seed failed:", e));
               return;
             }
             const remote = [];
@@ -3942,7 +3957,7 @@ service cloud.firestore {
             if (backfillDefaultFoodPhotos(remote)) {
               remote.forEach(item => {
                 if (item.isDefault && item.photo) {
-                  fdb.collection(FIRESTORE_FOODS_COL).doc(item.id).set({ photo: item.photo }, { merge: true }).catch(() => {});
+                  fdb.collection(FIRESTORE_FOODS_COL).doc(item.id).set({ photo: item.photo }, { merge: true }).catch((e) => console.warn("Food backfill failed:", e));
                 }
               });
             }
@@ -3951,28 +3966,36 @@ service cloud.firestore {
             renderHomeFoodPreview();
             if (activeView === "food") renderFoodView();
           },
-          () => {
+          (err) => {
+            console.warn("Food Firestore sync error:", err);
             foodCloudConnected = false;
             updateFoodSyncBadge("本機儲存（需於規則開啟 tokyo_2027_foods）", false);
           }
         );
       } catch (err) {
+        console.warn("Food init error:", err);
         updateFoodSyncBadge("本機儲存模式", false);
       }
     }
 
     function syncFoodDocToCloud(item) {
-      if (!foodCloudConnected) return;
+      const fdb = getFoodFirestoreDb();
+      if (!foodCloudConnected || !fdb) return;
       try {
-        firebase.firestore().collection(FIRESTORE_FOODS_COL).doc(item.id).set(item).catch(() => {});
-      } catch (err) {}
+        fdb.collection(FIRESTORE_FOODS_COL).doc(item.id).set(item).catch((e) => console.warn("Food write failed:", e));
+      } catch (err) {
+        console.warn("Food write error:", err);
+      }
     }
 
     function deleteFoodDocFromCloud(id) {
-      if (!foodCloudConnected) return;
+      const fdb = getFoodFirestoreDb();
+      if (!foodCloudConnected || !fdb) return;
       try {
-        firebase.firestore().collection(FIRESTORE_FOODS_COL).doc(id).delete().catch(() => {});
-      } catch (err) {}
+        fdb.collection(FIRESTORE_FOODS_COL).doc(id).delete().catch((e) => console.warn("Food delete failed:", e));
+      } catch (err) {
+        console.warn("Food delete error:", err);
+      }
     }
 
     function escapeHtmlFood(s) {
@@ -4057,9 +4080,6 @@ service cloud.firestore {
                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-white/95 text-[#7A334F] shadow-xs">${escapeHtmlFood(item.category)}</span>
                 ${item.day ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-black/60 text-white">${escapeHtmlFood(item.day)}</span>` : ""}
               </div>
-              <button type="button" onclick="toggleFoodEaten('${item.id}')" class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[11px] font-extrabold shadow transition ${item.eaten ? "bg-emerald-600 text-white" : "bg-white/95 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700"}">
-                ${item.eaten ? "✓ 已吃過" : "○ 標記已吃"}
-              </button>
             </div>
             <div class="p-4 sm:p-5 flex-1 flex flex-col gap-2.5">
               <h3 class="text-base font-extrabold leading-snug ${item.eaten ? "line-through text-slate-400" : "text-slate-900"}">${escapeHtmlFood(item.name)}</h3>
@@ -4068,13 +4088,14 @@ service cloud.firestore {
                 <p class="font-semibold leading-relaxed">${escapeHtmlFood(item.where)}</p>
               </div>
               ${item.note ? `<p class="text-xs text-slate-600 leading-relaxed line-clamp-3">${escapeHtmlFood(item.note)}</p>` : ""}
-              <div class="mt-auto pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                <div>
-                  ${item.mapUrl ? `<a href="${escapeHtmlFood(item.mapUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#7A334F]/10 hover:bg-[#7A334F]/20 text-[#7A334F] text-[11px] font-bold transition">🗺️ 導航</a>` : `<span class="text-[11px] text-slate-400 font-semibold">${item.photo ? "📷 已附照片" : "尚未附照片"}</span>`}
-                </div>
-                <div class="flex items-center gap-1">
-                  <button type="button" onclick="openEditFoodModal('${item.id}')" class="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 text-[11px] font-bold">編輯</button>
-                  <button type="button" onclick="deleteFoodItem('${item.id}')" class="px-2.5 py-1 rounded-lg border border-rose-100 hover:bg-rose-50 text-rose-600 text-[11px] font-bold">刪除</button>
+              <div class="mt-auto pt-3 border-t border-slate-100 flex items-center gap-2">
+                ${item.mapUrl ? `<a href="${escapeHtmlFood(item.mapUrl)}" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-[#7A334F]/10 hover:bg-[#7A334F]/20 text-[#7A334F] text-xs font-bold transition shrink-0">🗺️ 導航</a>` : `<span class="px-2 py-2 text-[11px] text-slate-400 font-semibold shrink-0">${item.photo ? "📷 已附照" : "無導航"}</span>`}
+                <button type="button" onclick="toggleFoodEaten('${item.id}')" class="flex-1 inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl text-xs font-extrabold transition shadow-xs ${item.eaten ? "bg-emerald-600 hover:bg-emerald-700 text-white" : "bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200"}">
+                  ${item.eaten ? "✓ 已吃過" : "○ 標記已吃"}
+                </button>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" onclick="openEditFoodModal('${item.id}')" class="px-2.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-bold transition">編輯</button>
+                  <button type="button" onclick="deleteFoodItem('${item.id}')" class="px-2.5 py-2 rounded-xl border border-rose-100 hover:bg-rose-50 text-rose-600 text-xs font-bold transition">刪除</button>
                 </div>
               </div>
             </div>
